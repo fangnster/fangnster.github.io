@@ -1,0 +1,485 @@
+---
+import '@fontsource-variable/dm-sans';
+import '@fontsource/stix-two-text/latin-400.css';
+import '@fontsource/stix-two-text/latin-400-italic.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '../styles/site.css';
+import Icon from '../Icon.astro';
+import {
+  articles,
+  person,
+  menus,
+  languages,
+  route,
+  routes,
+  site,
+  papers,
+  invitation,
+  structuredData,
+} from '../data/site.js';
+
+export function getStaticPaths() {
+  return languages.flatMap((lang) =>
+    routes.map((path) => ({
+      params: { route: route(lang, path).slice(1, -1) || undefined },
+      props: { lang, path },
+    })),
+  );
+}
+const { lang, path } = Astro.props;
+const zh = lang === 'zh';
+const t = (en, cn) => (zh ? cn : en);
+const link = (p = '') => route(lang, p);
+const nav = menus[lang],
+  data = person[lang],
+  name = t('Ning Fang, PhD', '方宁博士');
+const home = !path;
+const group = path.split('/')[0] || 'home';
+const entries = articles.filter((a) => a.lang === lang);
+const research = entries.filter((a) => a.group === 'research');
+const projects = entries.filter((a) => a.group === 'projects');
+const current = entries.find((a) => a.path === path);
+const Content = current?.Content;
+const groups = [
+  {
+    id: 'patents',
+    title: t('Selected patent grants', '精选授权专利'),
+    items: papers.filter((p) => p.type === 'patent'),
+  },
+  {
+    id: 'dissertation',
+    title: t('Doctoral research', '博士研究'),
+    items: papers.filter((p) => p.type === 'thesis'),
+  },
+  {
+    id: 'papers',
+    title: t('Selected papers', '代表论文'),
+    items: papers.filter((p) => p.type === 'paper'),
+  },
+];
+const descriptions = {
+  home: name + ' · ' + data.intro,
+  about: data.bio,
+  research: t(
+    'I study how agents act, how they improve, and what we can learn from replaying decisions with the information available at the time.',
+    '我研究智能体如何行动、如何自我改进，以及用当时可见的信息回放决策能够学到什么。',
+  ),
+  projects: t(
+    'Open-source projects I build or contribute to, covering recruiting and job search, audit reviews, financial agents and the distribution of agent skills.',
+    '我开发或参与的开源项目，涵盖招聘与求职、审计复核、金融智能体和智能体技能交付。',
+  ),
+  publications: t(
+    'I study how people and machines interpret context. My work spans the meaning of a paragraph, the quality of a chatbot’s answers and the signals behind a change in market sentiment.',
+    '我从研究人如何读懂一段文字出发，后来把对语境的研究延伸到两个问题。客服机器人听懂了用户的追问吗？市场情绪的变化来自政策、交易还是新闻？',
+  ),
+  opportunities: t(
+    'I welcome conversations about engineering roles, AI research, and collaborations in financial technology. Choose a topic to start an email.',
+    '欢迎就技术岗位、AI 研究与金融科技合作来信。选择一个主题即可起草邮件。',
+  ),
+};
+const heading =
+  current?.title ||
+  (path === 'about'
+    ? t('About me', '关于我')
+    : path === 'opportunities'
+      ? t('Work with me', '合作机会')
+      : nav[group]);
+const title = home
+  ? name + ' | ' + data.themes.join(' · ')
+  : [current?.project, heading, name].filter(Boolean).join(' | ');
+const description = current?.summary || descriptions[group];
+const schema = structuredData(lang, path, title, description, current);
+const navKeys = ['home', 'research', 'projects', 'publications', 'about'];
+const related = current
+  ? entries.filter((a) =>
+      ({
+        'agent-rsi': ['ai-agents', 'audit-ai'],
+        polymarket: ['solonai', 'agent-rsi'],
+        'ai-agents': ['audit-ai', 'solonai'],
+        applymentor: ['ai-agents', 'audit-ai'],
+        'audit-ai': ['ai-agents', 'agent-rsi'],
+        solonai: ['polymarket', 'ai-agents'],
+        skillseal: ['ai-agents', 'solonai'],
+      })[current.slug]?.includes(a.slug),
+    )
+  : [];
+const googleToken = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
+---
+
+<!doctype html>
+<html lang={zh ? 'zh-Hans' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {path !== 'publications' && <meta name="author" content={person.name} />}
+    {home && googleToken && <meta name="google-site-verification" content={googleToken} />}
+    {home && bingToken && <meta name="msvalidate.01" content={bingToken} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={current ? 'article' : 'website'} />
+    <meta property="og:url" content={site + link(path)} />
+    <meta property="og:image" content={site + '/art/orbit.webp'} />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="canonical" href={site + link(path)} />
+    {['en', 'zh', 'x-default'].map((locale) => (
+      <link
+        rel="alternate"
+        hreflang={locale === 'zh' ? 'zh-Hans' : locale}
+        href={site + route(locale === 'zh' ? 'zh' : 'en', path)}
+      />
+    ))}
+    <link rel="alternate" type="application/json" title="Ning Fang" href="/profile.json" />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')}
+    ></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {t('Skip to content', '跳至正文')}
+    </a>
+    <header>
+      <div class="wrap bar">
+        <a class="identity" href={link()}>
+          <Icon name="logo" size={35} />
+          {t('Ning Fang', '方宁')}
+        </a>
+        <nav class="desktop" aria-label={t('Main navigation', '主导航')}>
+          {navKeys.map((key) => (
+            <a href={link(key === 'home' ? '' : key)} aria-current={key === group ? 'page' : undefined}>
+              {nav[key]}
+            </a>
+          ))}
+        </nav>
+        <div class="actions">
+          <a class="language" lang={zh ? 'en' : 'zh-Hans'} href={route(zh ? 'en' : 'zh', path)}>
+            <Icon name="globe" size={17} />
+            {t('中文', 'EN')}
+          </a>
+          <a class="contact" href={link('opportunities')}>
+            {nav.opportunities}
+            <Icon name="ext" size={16} />
+          </a>
+          <details class="mobile">
+            <summary aria-label={t('Navigation', '导航')}>
+              <Icon name="menu" size={25} />
+            </summary>
+            <nav>
+              {[...navKeys, 'opportunities'].map((key) => (
+                <a
+                  href={link(key === 'home' ? '' : key)}
+                  aria-current={key === group ? 'page' : undefined}
+                >
+                  {nav[key]}
+                </a>
+              ))}
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      {home && (
+        <section class="hero">
+          <div class="opening">
+            <div class="eyebrow">
+              <span></span>
+              {data.title}
+            </div>
+            <h1>
+              {t('Ning Fang,', '方宁')} <em>{t('PhD', '博士')}</em>
+            </h1>
+            <p>{data.intro}</p>
+            <div class="direct">
+              <a href={person.github}>
+                <Icon name="github" size={20} />
+                GitHub
+                <Icon name="ext" size={16} />
+              </a>
+              <a href={invitation(lang)}>
+                <Icon name="mail" size={20} />
+                {person.email}
+              </a>
+            </div>
+          </div>
+          <div class="model" aria-hidden="true">
+            <img src="/art/orbit.webp" width="1300" height="980" fetchpriority="high" alt="" />
+          </div>
+        </section>
+      )}
+      {!home && !current && (
+        <section class="pageintro">
+          <div class="eyebrow">
+            <span></span>
+            {name}
+          </div>
+          <h1>{heading}</h1>
+          <p>{description}</p>
+          {path === 'publications' && (
+            <div class="jump" aria-label={t('Sections', '成果分类')}>
+              {groups.map((group) => (
+                <a href={'#' + group.id}>
+                  {group.title} <span>{group.items.length}</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+      {(home || path === 'research') && (
+        <section class:list={['themes', { ruled: home }]} id="research">
+          {home && (
+            <div class="sectionhead">
+              <h2>{t('Research areas', '研究方向')}</h2>
+              <a href={link('research')}>
+                {t('All research', '全部研究')}
+                <Icon />
+              </a>
+            </div>
+          )}
+          <div class="cards">
+            {research.map((item) => (
+              <a class={'card ' + item.art} href={link(item.path)}>
+                <div class="art">
+                  <img src={'/art/' + item.art + '.webp'} width="800" height="320" alt="" />
+                </div>
+                <div class="cardbody">
+                  <h3>
+                    {item.title}
+                    <Icon name="ext" size={21} />
+                  </h3>
+                  <p>{item.summary}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+          {path === 'research' && (
+            <div class="prose">
+              <h2>{t('From language to decisions', '从语言理解到决策')}</h2>
+              <p>
+                {t(
+                  'My earlier work asked how a reader uses context to understand text. I now ask a related question about agents. Which information was available when the system made a choice, and how did it use it?',
+                  '我的早期研究关注读者怎样借助语境理解文本。今天，我用类似的问题研究智能体。它做出选择时能看到哪些信息？又是怎样使用这些信息的？',
+                )}
+              </p>
+              <a class="textlink" href={link('publications')}>
+                {nav.publications}
+                <Icon />
+              </a>
+            </div>
+          )}
+        </section>
+      )}
+      {(home || path === 'projects') && (
+        <section class:list={['list', { ruled: home }]}>
+          {home && (
+            <div class="sectionhead">
+              <h2>{t('Selected projects', '精选项目')}</h2>
+              <a href={link('projects')}>
+                {t('All projects', '全部项目')}
+                <Icon />
+              </a>
+            </div>
+          )}
+          {(home ? projects.slice(0, 3) : projects).map((item) => (
+            <a class="row" href={link(item.path)}>
+              <h3>{item.title}</h3>
+              <p>{item.summary}</p>
+              <small>{item.status}</small>
+              <Icon name="ext" size={22} />
+            </a>
+          ))}
+        </section>
+      )}
+      {current && (
+        <article>
+          <div class="pageintro">
+            <a class="back" href={link(group)}>
+              <Icon />
+              {nav[group]}
+            </a>
+            <h1>{current.title}</h1>
+            <p>{current.summary}</p>
+            <div class="meta">
+              {current.status} <b>·</b> {t('Updated', '更新于')}{' '}
+              <time datetime={current.updated}>{current.updated}</time>
+            </div>
+          </div>
+          <div class="story">
+            <div class="prose">
+              <Content />
+              {current.code && (
+                <div class="references">
+                  <a class="textlink" href={current.code}>
+                    <Icon name="github" />
+                    GitHub
+                    <Icon name="ext" />
+                  </a>
+                  {current.proof && (
+                    <a class="textlink" href={current.proof}>
+                      {current.slug === 'applymentor'
+                        ? t('Project home', '项目主页')
+                        : current.slug === 'solonai'
+                          ? t('View contribution', '查看代码贡献')
+                          : t('View test run', '查看测试记录')}
+                      <Icon name="ext" />
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+            <aside>
+              <img width="800" height="320" src={'/art/' + current.art + '.webp'} alt="" />
+              <h2>{t('Related work', '相关研究与项目')}</h2>
+              {related.length ? (
+                related.map((a) => (
+                  <a href={link(a.path)}>
+                    {a.title}
+                    <Icon />
+                  </a>
+                ))
+              ) : (
+                <a href={link(group)}>
+                  {nav[group]}
+                  <Icon />
+                </a>
+              )}
+            </aside>
+          </div>
+        </article>
+      )}
+      {path === 'publications' && (
+        <section class="bibliography">
+          {groups.map((group) => (
+            <section id={group.id}>
+              <h2>{group.title}</h2>
+              {group.items.map((p) => (
+                <Fragment>
+                  <a class="citation" href={p.url} id={p.code}>
+                    <small>{p.code || p.year}</small>
+                    <div>
+                      <h3>{zh ? p.zh : p.title}</h3>
+                      {p.summary && <p class="abstract">{zh ? p.summaryZh : p.summary}</p>}
+                      {zh && p.type === 'paper' && <p lang="en">{p.title}</p>}
+                      <p class:list={[{ record: !!p.code }]}>{zh && p.venueZh ? p.venueZh : p.venue}</p>
+                    </div>
+                    <Icon name="ext" size={23} />
+                  </a>
+                  {p.examinerCitations && (
+                    <aside class="evidence">
+                      <p>{zh ? p.citationNoteZh : p.citationNote}</p>
+                      <div>
+                        <a href={p.publication}>
+                          {t('Citation record', '原始引证表')}
+                          <Icon name="ext" size={14} />
+                        </a>
+                        {p.examinerCitations.map((ref) => (
+                          <a href={ref.url}>
+                            {zh ? ref.companyZh : ref.company} {ref.code}
+                            <Icon name="ext" size={14} />
+                          </a>
+                        ))}
+                      </div>
+                    </aside>
+                  )}
+                </Fragment>
+              ))}
+            </section>
+          ))}
+        </section>
+      )}
+      {path === 'about' && (
+        <section class="about">
+          <h2>{t('Selected work', '代表性工作')}</h2>
+          <div>
+            {data.work.map((entry) => (
+              <section>
+                <h3>{entry.title}</h3>
+                <p>{entry.description}</p>
+                {entry.patent && (
+                  <a class="patent-ref" href={link('publications') + '#' + entry.patent}>
+                    {t('Patent', '专利')} {entry.patent}
+                    <Icon size={15} />
+                  </a>
+                )}
+              </section>
+            ))}
+            <a class="textlink" href={link('publications') + '#patents'}>
+              {t('Explore the patents and research', '查看专利与研究成果')}
+              <Icon />
+            </a>
+          </div>
+          <h2>{t('Postdoctoral research', '博士后研究')}</h2>
+          <div>
+            {person.researchPosts.map((r) => (
+              <section>
+                <h3>{r[zh ? 1 : 0]}</h3>
+                <p>{r[zh ? 3 : 2]}</p>
+              </section>
+            ))}
+          </div>
+          <h2>{t('Education', '教育背景')}</h2>
+          <div>
+            {person.education.map((r) => (
+              <section>
+                <h3>{r[zh ? 3 : 2]}</h3>
+                <p>{r[zh ? 1 : 0]}</p>
+              </section>
+            ))}
+          </div>
+          <h2>{t('Professional service', '学术活动')}</h2>
+          <p>
+            {t(
+              'I have served on the executive committee of the China Computer Federation’s digital finance group and reviewed financial AI projects. I also contributed to guidelines for banking AI, covering model monitoring, compliance checks and deployment.',
+              '我曾担任中国计算机学会数字金融分会执行委员，参与金融 AI 项目评审，并参与编写银行 AI 应用规范，涵盖模型监控、合规检查与上线管理。',
+            )}
+          </p>
+        </section>
+      )}
+      {path === 'opportunities' && (
+        <section class="invitations">
+          {data.opportunities.map((topic) => (
+            <a href={invitation(lang, topic)}>
+              <h3>{topic}</h3>
+              <Icon name="mail" size={23} />
+            </a>
+          ))}
+          <a class="textlink" href={invitation(lang)}>
+            {person.email}
+            <Icon name="ext" />
+          </a>
+        </section>
+      )}
+      {path !== 'opportunities' && (
+        <section class="end ruled">
+          <div>
+            <h2>{t('Let’s work together', '一起合作')}</h2>
+            <p>
+              {t(
+                'Open to AI engineering roles, technical consulting, and research collaborations.',
+                '欢迎就 AI 工程岗位、技术咨询和联合研究与我联系。',
+              )}
+            </p>
+          </div>
+          <a class="contact" href={link('opportunities')}>
+            {nav.opportunities}
+            <Icon name="ext" />
+          </a>
+        </section>
+      )}
+    </main>
+    <footer class="wrap">
+      <span>© 2026 {name}</span>
+      <a href={link('about')}>{nav.about}</a>
+      <a href={person.github}>
+        GitHub <Icon name="ext" size={14} />
+      </a>
+      <a href="/profile.json">
+        {t('Profile JSON', '个人资料 JSON')} <Icon name="ext" size={14} />
+      </a>
+    </footer>
+  </body>
+</html>

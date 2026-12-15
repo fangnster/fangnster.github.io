@@ -1,0 +1,163 @@
+{
+  "name": "Ning Fang",
+  "nameZh": "方宁",
+  "degree": "PhD",
+  "handle": "fangnster",
+  "email": "fangnster@gmail.com",
+  "github": "https://github.com/fangnster",
+  "updated": "2026-12-15",
+  "en": {
+    "title": "Independent AI researcher",
+    "themes": [
+      "AI Agents",
+      "Recursive Self-Improvement",
+      "Prediction Markets"
+    ],
+    "intro": "I build AI agents and study how they learn from feedback, improve their own methods, and make decisions in prediction markets.",
+    "bio": "I’m Ning Fang, an independent AI researcher and engineer with over two decades in software, academic research, and financial technology. My work spans information retrieval, recommendation systems, financial risk, and the design of AI agents for banking.",
+    "skills": [
+      "AI agent architecture",
+      "Recursive self-improvement",
+      "Prediction market research",
+      "Financial AI",
+      "Knowledge graphs",
+      "Information retrieval",
+      "Recommender systems",
+      "Risk modeling",
+      "Natural language processing",
+      "Stable matching",
+      "Multi-agent systems",
+      "Quantitative risk analysis",
+      "Dynamic pricing",
+      "Model governance"
+    ],
+    "opportunities": [
+      "AI engineering and architecture roles",
+      "Startup partnerships and joint R&D",
+      "Fintech and quantitative research",
+      "Technical consulting and academic exchange",
+      "Open-source collaboration"
+    ],
+    "work": [
+      {
+        "title": "Credit review in production",
+        "description": "I led the design of a credit review agent that drafts reports for bank reviewers. If it flags reliance on a small number of suppliers, reviewers can follow the supply-chain graph to the original documents and check the finding against lending policy."
+      },
+      {
+        "title": "Interbank funding negotiations",
+        "description": "From 2023 to 2025, I led the engineering team’s work with Fudan University and Zhejiang University on interbank funding. The system tracked how a counterparty’s intent changed across a conversation and proposed a response for a trader to review."
+      },
+      {
+        "title": "Portfolio risk and attribution",
+        "description": "I led development of a platform that brought real-time market data and portfolio attribution into one workflow. Analysts could examine how exposure to different risk factors contributed to changes in portfolio performance. In separate work on asset transfers, I used ensemble models and game theory to examine trade-offs between price, time to sale and expected return."
+      },
+      {
+        "title": "Wealth management and chatbot evaluation",
+        "description": "I led a team building a financial assistant that tracked client goals and checked proposals against compliance rules. I used repeated questions, conversation length and transfers to human agents to assess whether the assistant resolved a request.",
+        "patent": "CN107862423B"
+      },
+      {
+        "title": "Search and product recommendations",
+        "description": "I built tools to compare search results and rankings across algorithms. I also studied how clicks, conversions and product relevance could guide updates to recommendation lists.",
+        "patent": "CN105718467B"
+      }
+    ]
+  },
+  "zh": {
+    "title": "独立人工智能研究者",
+    "themes": [
+      "AI 智能体",
+      "递归自我改进",
+      "预测市场"
+    ],
+    "intro": "我开发 AI 智能体，研究它们如何从反馈中学习、改进自身方法，以及如何在预测市场中做出决策。",
+    "bio": "我是方宁，独立人工智能研究者与工程师。过去二十余年，我从事软件工程、学术研究与金融科技工作，研究方向涵盖信息检索、推荐系统、金融风控和银行智能体架构。",
+    "skills": [
+      "智能体架构",
+      "递归自我改进",
+      "预测市场研究",
+      "金融人工智能",
+      "知识图谱",
+      "信息检索",
+      "推荐系统",
+      "风险建模",
+      "自然语言处理",
+      "稳定匹配",
+      "多智能体系统",
+      "量化风险分析",
+      "动态定价",
+      "模型治理"
+    ],
+    "opportunities": [
+      "AI 工程与架构岗位",
+      "创业合作与联合研发",
+      "金融科技与量化研究",
+      "技术咨询与学术交流",
+      "开源项目协作"
+    ],
+    "work": [
+      {
+        "title": "信用评审智能体上线",
+        "description": "我主导设计的信用评审智能体已投入生产。比如，报告提示企业过度依赖少数供应商时，评审人员可以沿产业链知识图谱查回原始材料，再对照信贷政策复核。"
+      },
+      {
+        "title": "银行间资金交易磋商",
+        "description": "2023 至 2025 年，我牵头技术团队与复旦大学、浙江大学合作，研究银行间资金交易。系统从多轮磋商中识别对方的资金需求如何变化，提出回应建议，交给交易员审核。"
+      },
+      {
+        "title": "量化投研与风险分析",
+        "description": "我主导研发量化投研平台，把实时行情分析与组合业绩归因放在同一流程里。研究人员可以进一步拆解组合表现，判断不同风险因子分别贡献了多少。 在资产转让定价研究中，我还结合集成学习与博弈论，分析报价、成交时间与预期收益之间的关系。"
+      },
+      {
+        "title": "智能理财与对话评估",
+        "description": "我带领团队开发智能理财对话平台，跟踪客户意图并检查方案是否合规。为了判断机器人是否真正解决了问题，我把重复追问、对话轮数和转人工比例纳入评估。",
+        "patent": "CN107862423B"
+      },
+      {
+        "title": "搜索与商品推荐",
+        "description": "我开发了检索算法评估工具，比较不同算法的结果和排序。在商品推荐中，我还结合点击、转化和商品关联度，研究如何根据用户反馈调整推荐列表。",
+        "patent": "CN105718467B"
+      }
+    ]
+  },
+  "education": [
+    [
+      "PhD in Computer Applications (AI)",
+      "计算机应用（人工智能）博士",
+      "Shanghai University",
+      "上海大学"
+    ],
+    [
+      "MSc in Computer Applications",
+      "计算机应用硕士",
+      "Nanjing University of Posts and Telecommunications",
+      "南京邮电大学"
+    ],
+    [
+      "BEng in Electronic Information Engineering",
+      "电子信息工程学士",
+      "Southeast University",
+      "东南大学"
+    ]
+  ],
+  "researchPosts": [
+    [
+      "National University of Singapore",
+      "新加坡国立大学",
+      "Information retrieval, distributed crawling, and spatiotemporal search in the NExT Search project.",
+      "参与 NExT Search 项目，研究分布式信息采集、文本语义和时空检索。"
+    ],
+    [
+      "Nanyang Technological University",
+      "南洋理工大学",
+      "Credit assessment, game theory, dynamic pricing, and stable matching for resource allocation.",
+      "研究信用评估、博弈激励、动态定价及资源配置中的稳定匹配。"
+    ],
+    [
+      "City University of Hong Kong",
+      "香港城市大学",
+      "Graph-based phishing detection using text, link, and page features.",
+      "基于图模型，结合文本、链接和页面特征识别仿冒网站。"
+    ]
+  ]
+}

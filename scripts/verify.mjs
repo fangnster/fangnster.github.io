@@ -1,0 +1,146 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+
+const read = (path) => readFileSync('dist/' + path, 'utf8');
+const profile = JSON.parse(read('profile.json'));
+const base = 'https://fangnster.github.io';
+const sitemap = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+const urls = new Set(sitemap);
+assert.equal(urls.size, sitemap.length, 'Duplicate URL in sitemap');
+const pages = readdirSync('dist', { recursive: true }).filter((x) => x.endsWith('.html'));
+assert.deepEqual(
+  new Set(pages.map((x) => base + '/' + x.replace(/index\.html$/, ''))),
+  urls,
+  'Sitemap mismatch',
+);
+const robots = read('robots.txt');
+assert.match(robots, /User-agent: GPTBot\s+Disallow: \//i);
+assert.match(robots, /User-agent: \*\s+Allow: \//i);
+assert(robots.includes('Sitemap: ' + base + '/sitemap.xml'));
+assert(read('llms.txt').includes(base + '/profile.json'));
+const titles = new Set();
+const descriptions = new Set();
+const built = new Map();
+for (const url of urls) {
+  const path = new URL(url).pathname;
+  const html = read(path.slice(1) + 'index.html');
+  built.set(url, html);
+  const zh = path.startsWith('/zh/');
+  const lang = zh ? 'zh-Hans' : 'en';
+  const enPath = zh ? path.slice(3) : path;
+  assert(html.includes('<html lang="' + lang + '"'), url);
+  assert(html.includes('rel="canonical" href="' + url + '"'), url);
+  assert.equal(html.match(/<h1\b/g)?.length, 1, url);
+  assert.doesNotMatch(
+    html,
+    /\/Users\/|[?&]access_token=|0x[a-f0-9]{40}\b|(?<!\d)1[3-9]\d{9}(?!\d)|-----BEGIN .*PRIVATE KEY|tel:/i,
+    url,
+  );
+  for (const locale of ['en', 'zh-Hans', 'x-default']) {
+    const target = base + (locale === 'zh-Hans' ? '/zh' : '') + enPath;
+    assert(urls.has(target) && html.includes('hreflang="' + locale + '" href="' + target + '"'), url);
+  }
+  const scripts = [...html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs)];
+  assert.equal(scripts.length, 1, url);
+  assert(scripts[0][1].includes('application/ld+json'), url);
+  const graph = JSON.parse(scripts[0][2])['@graph'];
+  const [person, page] = graph;
+  assert.equal(person['@type'], 'Person');
+  assert.equal(person.name, profile.name);
+  assert.equal(person.email, profile.email);
+  assert.equal(page.url, url);
+  assert.equal(page.inLanguage, lang);
+  assert(
+    page.description && page.name && html.includes('<title>') && html.includes('name="description"'),
+    url,
+  );
+  titles.add(page.name);
+  descriptions.add(page.description);
+  if (enPath === '/' || enPath === '/about/') {
+    assert.equal(page['@type'], 'ProfilePage');
+    assert.equal(page.mainEntity['@id'], person['@id']);
+  }
+  if (enPath === '/publications/') {
+    assert.equal(page.mainEntity.length, profile.publications.length);
+    assert.equal(new Set(profile.publications.map((p) => p.url)).size, profile.publications.length);
+    assert.doesNotMatch(
+      html,
+      /name="author"|第[一二三四五六七八九十]+(?:作者|发明人)|(?:first|second)[ -](?:named|author|inventor)/i,
+    );
+    for (const paper of profile.publications) {
+      if (paper.code) {
+        assert.equal(paper.type, 'patent');
+        assert.match(paper.code, /^CN\d+B$/);
+        assert.equal(paper.granted.slice(0, 4), String(paper.year));
+        assert(html.includes('id="' + paper.code + '"'), paper.code);
+        for (const ref of paper.examinerCitations || []) {
+          assert(html.includes('href="' + ref.url + '"'), ref.code);
+        }
+      }
+      const entry = page.mainEntity.find((x) => x.url === paper.url);
+      assert(html.includes('href="' + paper.url + '"') && entry, url);
+      assert.equal(
+        entry['@type'],
+        paper.code ? 'CreativeWork' : paper.type === 'thesis' ? 'Thesis' : 'ScholarlyArticle',
+      );
+      assert.doesNotMatch(
+        JSON.stringify([entry, paper]),
+        /"(?:authors?|inventors?|contributor|byline|rank|position|authorOrder|creator)"\s*:/i,
+      );
+      assert.equal(entry.name, zh ? paper.zh : paper.title);
+      assert(html.includes(entry.name), paper.url);
+    }
+  }
+  let mailCount = 0;
+  for (const [, raw] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const target = new URL(raw.replaceAll('&amp;', '&'), url);
+    if (target.protocol === 'mailto:') {
+      assert.equal(target.pathname, profile.email);
+      assert(target.searchParams.get('subject') && target.searchParams.get('body'), url);
+      mailCount++;
+    } else {
+      assert.equal(target.protocol, 'https:', raw);
+      if (target.origin === base && raw.startsWith('/')) {
+        const p = target.pathname.slice(1);
+        assert(
+          existsSync('dist/' + p + (target.pathname.endsWith('/') ? 'index.html' : '')),
+          url + ' -> ' + raw,
+        );
+      }
+    }
+  }
+  if (enPath === '/opportunities/')
+    assert(mailCount >= profile.profiles[zh ? 'zh' : 'en'].opportunities.length + 1, url);
+}
+assert.equal(titles.size, urls.size, 'Each page needs its own title');
+assert.equal(descriptions.size, urls.size, 'Each page needs its own description');
+const { en, zh } = profile.profiles;
+for (const lang of ['en', 'zh']) {
+  const sources = readdirSync('src/writing/' + lang).filter((file) => file.endsWith('.md'));
+  assert(sources.length > 0);
+  assert.equal(profile.profiles[lang].projects.length, sources.length, lang+' project count');
+}
+assert.equal(en.projects.length, zh.projects.length);
+for (const entry of en.projects) {
+  const other = zh.projects.find((p) => p.url === entry.url.replace(base + '/', base + '/zh/'));
+  assert(other, entry.url);
+  for (const key of ['updated', 'repository', 'reference', 'project'])
+    assert.equal(entry[key], other[key], entry.url);
+  for (const item of [entry, other]) {
+    const html = built.get(item.url);
+    assert(
+      html?.includes('<article') && html.includes(item.updated) && html.includes(item.status),
+      item.url,
+    );
+    if (item.repository)
+      assert(
+        html.includes('SoftwareSourceCode') && html.includes('href="' + item.repository + '"'),
+        item.url,
+      );
+  }
+}
+console.log(
+  'Checked ' +
+    urls.size +
+    ' static pages, bilingual links, JSON-LD, sources, contact links, assets, crawler directives and profile metadata.',
+);

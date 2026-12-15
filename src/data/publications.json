@@ -1,0 +1,157 @@
+[
+  {
+    "type": "patent",
+    "code": "CN107862423B",
+    "year": 2021,
+    "granted": "2021-07-06",
+    "title": "Evaluating customer service chatbots",
+    "zh": "系统评估方法、智能评估系统及计算机可读存储介质",
+    "summary": "When people ask the same question in different words, did the chatbot help? The system measures repeated questions, conversation length and transfers to human agents to assess service quality.",
+    "summaryZh": "用户换个说法反复追问，客服机器人究竟有没有帮上忙？系统从对话记录中识别语义相同的问题，结合对话轮数和转人工比例评估服务质量。",
+    "venue": "Granted 2021-07-06 · Rights subsequently terminated",
+    "venueZh": "2021-07-06 授权 · 专利权已终止",
+    "url": "https://patents.google.com/patent/CN107862423B/zh",
+    "citationNote": "During examination of one Baidu and two Tencent patent applications, examiners cited the published application for this invention.",
+    "citationNoteZh": "在百度一项、腾讯两项后续专利的审查中，审查员引用了这项发明的公开申请。",
+    "publication": "https://patents.google.com/patent/CN107862423A/zh#citedBy",
+    "examinerCitations": [
+      {
+        "company": "Baidu",
+        "companyZh": "百度",
+        "code": "CN108897723B",
+        "url": "https://patents.google.com/patent/CN108897723B/zh#patentCitations"
+      },
+      {
+        "company": "Tencent",
+        "companyZh": "腾讯",
+        "code": "CN110533343B",
+        "url": "https://patents.google.com/patent/CN110533343B/zh#patentCitations"
+      },
+      {
+        "company": "Tencent",
+        "companyZh": "腾讯",
+        "code": "CN111311286B",
+        "url": "https://patents.google.com/patent/CN111311286B/zh#patentCitations"
+      }
+    ]
+  },
+  {
+    "type": "patent",
+    "code": "CN105718467B",
+    "year": 2020,
+    "granted": "2020-07-21",
+    "title": "Selecting a search algorithm by comparing ranked results",
+    "zh": "检索算法评估推荐方法和系统",
+    "summary": "Two search engines may find the same items but rank them differently. This method scores changes in rank and missing or extra results, then selects an algorithm for the search task.",
+    "summaryZh": "两种算法都能搜到同样的商品，哪一种把相关结果排得更靠前？系统比较排名差异、漏掉和多出的结果，按检索场景选择更合适的算法。",
+    "venue": "Granted 2020-07-21",
+    "venueZh": "2020-07-21 授权",
+    "url": "https://patents.google.com/patent/CN105718467B/zh"
+  },
+  {
+    "type": "patent",
+    "code": "CN118822613B",
+    "year": 2025,
+    "granted": "2025-02-18",
+    "title": "Measuring market sentiment across time scales",
+    "zh": "一种基于混频数据的交易市场多级情绪分析方法及系统",
+    "summary": "Policy indicators, market trades and news arrive at different speeds. The method builds a separate sentiment index for each time scale, then combines them with expert assessments.",
+    "summaryZh": "宏观政策、市场交易和新闻的更新速度不同。系统分别计算长期政策、中期交易和短期新闻情绪指数，再结合专家判断，形成综合市场情绪指标。",
+    "venue": "Granted 2025-02-18",
+    "venueZh": "2025-02-18 授权",
+    "url": "https://patents.google.com/patent/CN118822613B/zh"
+  },
+  {
+    "type": "patent",
+    "code": "CN115049472B",
+    "year": 2024,
+    "granted": "2024-01-26",
+    "title": "Unsupervised detection of unusual credit card transactions",
+    "zh": "一种基于多维特征张量的无监督信用卡异常检测方法",
+    "summary": "The model learns transaction patterns without labeled examples of fraud. It compares changes in timing, location and category across several time scales and flags anomalies when most scales agree.",
+    "summaryZh": "模型无需预先标注欺诈样本。它从时间、地点和交易类别等维度学习交易规律，再用多个时间尺度的检测结果投票，标记异常交易。",
+    "venue": "Granted 2024-01-26",
+    "venueZh": "2024-01-26 授权",
+    "url": "https://patents.google.com/patent/CN115049472B/zh"
+  },
+  {
+    "type": "patent",
+    "code": "CN101067808B",
+    "year": 2010,
+    "granted": "2010-12-15",
+    "title": "Extracting keywords from text",
+    "zh": "文本关键词的提取方法",
+    "summary": "The method separates terms that distinguish one document from terms shared across a field. Google Patents listed 34 citing patent families in December 2026.",
+    "summaryZh": "通过调整词频和篇频权重，区分一篇文章的关键词与整个领域的共用术语。2026 年 12 月查阅时，Google Patents 列出 34 个引用该成果的专利族。",
+    "venue": "Granted 2010-12-15 · Rights subsequently terminated",
+    "venueZh": "2010-12-15 授权 · 专利权已终止",
+    "url": "https://patents.google.com/patent/CN101067808B/zh"
+  },
+  {
+    "type": "thesis",
+    "year": 2009,
+    "title": "A cognitive approach to generating and measuring textual context",
+    "zh": "基于认知的文本语境生成和度量研究",
+    "venue": "Shanghai University · Doctoral dissertation · University record 4463",
+    "venueZh": "上海大学 · 博士学位论文 · 校方名录第 4463 项",
+    "summary": "If two passages contain the same words in a different order, are they equally easy to understand? I studied how keyword position, frequency and relationships between concepts shape the context a reader builds from one sentence to the next.",
+    "summaryZh": "把同一段话的句子顺序打乱，词汇没变，为什么理解起来更难？我从关键词的位置、出现频率和概念之间的关系入手，研究读者如何逐句建立语境，以及怎样度量理解难度。",
+    "url": "https://gs.shu.edu.cn/shangweilingqugaochourenyuanmingdan.pdf#page=109"
+  },
+  {
+    "year": 2009,
+    "title": "Measuring Textual Context Based on Cognitive Principles",
+    "zh": "基于认知原则的文本语境度量",
+    "venue": "International Journal of Software Science and Computational Intelligence, 1(4), 61–89",
+    "url": "https://dblp.org/rec/journals/ijssci/FangLX09.html",
+    "type": "paper"
+  },
+  {
+    "year": 2008,
+    "title": "Evaluating Text Understanding Based on Context",
+    "zh": "基于语境的文本理解评估",
+    "venue": "IEEE International Conference on Cognitive Informatics, 195–204",
+    "url": "https://doi.org/10.1109/COGINF.2008.4639169",
+    "type": "paper"
+  },
+  {
+    "type": "paper",
+    "year": 2008,
+    "title": "Experimental study on the extraction and distribution of textual domain keywords",
+    "zh": "领域关键词的提取与分布实验研究",
+    "venue": "Concurrency and Computation: Practice and Experience, 20(16), 1917–1932",
+    "url": "https://dblp.org/rec/journals/concurrency/LuoFXYYX08.html"
+  },
+  {
+    "type": "paper",
+    "year": 2008,
+    "title": "Semantic representation of scientific documents for the e-science Knowledge Grid",
+    "zh": "面向科学知识网格的科技文献语义表示",
+    "venue": "Concurrency and Computation: Practice and Experience, 20(7), 839–862",
+    "url": "https://dblp.org/rec/journals/concurrency/LuoFHYX08.html"
+  },
+  {
+    "year": 2007,
+    "title": "Single Text Combinatorial Semantic Field (STCSF): Construction and Visualization",
+    "zh": "单文本组合语义场的构建与可视化",
+    "venue": "International Conference on Semantics, Knowledge and Grid, 188–193",
+    "url": "https://doi.org/10.1109/SKG.2007.133",
+    "type": "paper"
+  },
+  {
+    "type": "paper",
+    "year": 2006,
+    "title": "Scientific Text Topics Discovery for e-science Semantic Grid Environment",
+    "zh": "面向科学语义网格的科技文本主题发现",
+    "venue": "International Conference on Grid and Cooperative Computing, 440–447",
+    "url": "https://dblp.org/rec/conf/gcc/LuoFYXX06.html"
+  },
+  {
+    "type": "paper",
+    "year": 2006,
+    "title": "Experiments Study for Scientific Texts Domain Keyword Acquisition",
+    "zh": "科技文本领域关键词获取实验研究",
+    "venue": "International Conference on Semantics, Knowledge and Grid, 45",
+    "url": "https://dblp.org/rec/conf/skg/LuoFXYYX06.html"
+  }
+]
