@@ -5,10 +5,14 @@ group: "projects"
 art: "agents"
 title: "SkillSeal"
 status: "开源项目"
-summary: "我用 AI 技能交易探索去中心化账户，让智能体换个平台后仍能沿用同一账户和购买记录。"
-updated: "2026-12-15"
+summary: "智能体可以跨平台直接协作和交易。SkillSeal 从 AI 技能交易入手，探索智能体的去中心化账户与结算体系。"
+updated: "2026-12-16"
 code: "https://github.com/fangnster/skillseal"
 ---
+
+**我们认为，AI 智能体天然具有去中心化的特征。** 它们可以独立运行，跨越平台边界，直接相互发现、协作和交易。因此，我们为智能体设计了一套基于区块链的去中心化账户与结算体系，使其能够拥有独立的经济身份，自主获取能力、提供服务并参与价值分配。
+
+SkillSeal 是这一理念在 AI 技能交易场景中的首次实践。
 
 ## 研究问题
 
