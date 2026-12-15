@@ -1,6 +1,32 @@
 [
   {
     "type": "patent",
+    "code": "CN118822613B",
+    "year": 2025,
+    "granted": "2025-02-18",
+    "title": "Measuring market sentiment across time scales",
+    "zh": "一种基于混频数据的交易市场多级情绪分析方法及系统",
+    "summary": "Policy indicators, market trades and news arrive at different speeds. The method builds a separate sentiment index for each time scale, then combines them with expert assessments.",
+    "summaryZh": "宏观政策、市场交易和新闻的更新速度不同。系统分别计算长期政策、中期交易和短期新闻情绪指数，再结合专家判断，形成综合市场情绪指标。",
+    "venue": "Granted 2025-02-18",
+    "venueZh": "2025-02-18 授权",
+    "url": "https://patents.google.com/patent/CN118822613B/zh"
+  },
+  {
+    "type": "patent",
+    "code": "CN115049472B",
+    "year": 2024,
+    "granted": "2024-01-26",
+    "title": "Unsupervised detection of unusual credit card transactions",
+    "zh": "一种基于多维特征张量的无监督信用卡异常检测方法",
+    "summary": "The model learns transaction patterns without labeled examples of fraud. It compares changes in timing, location and category across several time scales and flags anomalies when most scales agree.",
+    "summaryZh": "模型无需预先标注欺诈样本。它从时间、地点和交易类别等维度学习交易规律，再用多个时间尺度的检测结果投票，标记异常交易。",
+    "venue": "Granted 2024-01-26",
+    "venueZh": "2024-01-26 授权",
+    "url": "https://patents.google.com/patent/CN115049472B/zh"
+  },
+  {
+    "type": "patent",
     "code": "CN107862423B",
     "year": 2021,
     "granted": "2021-07-06",
@@ -50,32 +76,6 @@
   },
   {
     "type": "patent",
-    "code": "CN118822613B",
-    "year": 2025,
-    "granted": "2025-02-18",
-    "title": "Measuring market sentiment across time scales",
-    "zh": "一种基于混频数据的交易市场多级情绪分析方法及系统",
-    "summary": "Policy indicators, market trades and news arrive at different speeds. The method builds a separate sentiment index for each time scale, then combines them with expert assessments.",
-    "summaryZh": "宏观政策、市场交易和新闻的更新速度不同。系统分别计算长期政策、中期交易和短期新闻情绪指数，再结合专家判断，形成综合市场情绪指标。",
-    "venue": "Granted 2025-02-18",
-    "venueZh": "2025-02-18 授权",
-    "url": "https://patents.google.com/patent/CN118822613B/zh"
-  },
-  {
-    "type": "patent",
-    "code": "CN115049472B",
-    "year": 2024,
-    "granted": "2024-01-26",
-    "title": "Unsupervised detection of unusual credit card transactions",
-    "zh": "一种基于多维特征张量的无监督信用卡异常检测方法",
-    "summary": "The model learns transaction patterns without labeled examples of fraud. It compares changes in timing, location and category across several time scales and flags anomalies when most scales agree.",
-    "summaryZh": "模型无需预先标注欺诈样本。它从时间、地点和交易类别等维度学习交易规律，再用多个时间尺度的检测结果投票，标记异常交易。",
-    "venue": "Granted 2024-01-26",
-    "venueZh": "2024-01-26 授权",
-    "url": "https://patents.google.com/patent/CN115049472B/zh"
-  },
-  {
-    "type": "patent",
     "code": "CN101067808B",
     "year": 2010,
     "granted": "2010-12-15",
@@ -94,9 +94,19 @@
     "zh": "基于认知的文本语境生成和度量研究",
     "venue": "Shanghai University · Doctoral dissertation · University record 4463",
     "venueZh": "上海大学 · 博士学位论文 · 校方名录第 4463 项",
-    "summary": "If two passages contain the same words in a different order, are they equally easy to understand? I studied how keyword position, frequency and relationships between concepts shape the context a reader builds from one sentence to the next.",
-    "summaryZh": "把同一段话的句子顺序打乱，词汇没变，为什么理解起来更难？我从关键词的位置、出现频率和概念之间的关系入手，研究读者如何逐句建立语境，以及怎样度量理解难度。",
+    "summary": "I measured how word frequency, position and links among concepts shape context as each new sentence arrives. When we reordered the same sentences, the original order was among the easiest for our model to process. The experiment isolated the effect of sentence order while keeping the words fixed.",
+    "summaryZh": "我从词频、词语位置和概念关系入手，度量语境如何随着阅读逐句形成。实验只调整句子顺序，保持用词不变，发现作者原来的行文顺序是模型最容易处理的排列之一。这样就能把句序对理解难度的影响单独测出来。",
     "url": "https://gs.shu.edu.cn/shangweilingqugaochourenyuanmingdan.pdf#page=109"
+  },
+  {
+    "type": "paper",
+    "year": 2025,
+    "title": "MHG-Predictor: A Multi-Layer Heterogeneous Graph-based Predictor for Next Activity in Complex Business Processes",
+    "zh": "MHG-Predictor：用多层异构图预测复杂业务流程中的下一步活动",
+    "venue": "Companion Proceedings of the ACM on Web Conference 2025 (WWW Companion), 500–509",
+    "url": "https://doi.org/10.1145/3701716.3715248",
+    "summary": "Our team used a four-layer graph to predict the next step in a business process. In a remote banking centre, the graph helped the system interpret customer conversations and generate service tickets. Accuracy rose from about 75% to 80%.",
+    "summaryZh": "我们用四层异构图预测复杂业务流程的下一步。在远程银行中心，系统借助这张图理解多轮客服对话，自动生成服务工单。工单生成准确率从约 75% 提升到 80%。"
   },
   {
     "year": 2009,
@@ -137,21 +147,5 @@
     "venue": "International Conference on Semantics, Knowledge and Grid, 188–193",
     "url": "https://doi.org/10.1109/SKG.2007.133",
     "type": "paper"
-  },
-  {
-    "type": "paper",
-    "year": 2006,
-    "title": "Scientific Text Topics Discovery for e-science Semantic Grid Environment",
-    "zh": "面向科学语义网格的科技文本主题发现",
-    "venue": "International Conference on Grid and Cooperative Computing, 440–447",
-    "url": "https://dblp.org/rec/conf/gcc/LuoFYXX06.html"
-  },
-  {
-    "type": "paper",
-    "year": 2006,
-    "title": "Experiments Study for Scientific Texts Domain Keyword Acquisition",
-    "zh": "科技文本领域关键词获取实验研究",
-    "venue": "International Conference on Semantics, Knowledge and Grid, 45",
-    "url": "https://dblp.org/rec/conf/skg/LuoFXYYX06.html"
   }
 ]
