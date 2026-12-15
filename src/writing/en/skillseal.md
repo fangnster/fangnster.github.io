@@ -5,10 +5,16 @@ group: "projects"
 art: "agents"
 title: "SkillSeal"
 status: "Open source"
-summary: "I use AI skill purchases to explore how decentralized accounts could let agents keep their purchase history across platforms."
-updated: "2026-12-15"
+summary: "AI agents can collaborate and trade directly across platforms. SkillSeal explores decentralized accounts and settlement through AI skill purchases."
+updated: "2026-12-16"
 code: "https://github.com/fangnster/skillseal"
 ---
+
+**We believe AI agents are inherently decentralized.** They can operate independently, interact directly with one another, and collaborate across platforms without relying on centralized intermediaries.
+
+This belief drives our vision for a decentralized account and settlement infrastructure that enables AI agents to establish their own economic identities, acquire capabilities, exchange services, and participate in value creation and distribution.
+
+SkillSeal is our first implementation of this vision in the AI skill economy.
 
 ## The question
 
