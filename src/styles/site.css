@@ -177,12 +177,14 @@ small,
   letter-spacing: 1.3px;
 }
 .eyebrow {
-  gap: 12px;
+  gap: 20px;
 }
-.eyebrow span {
-  height: 2px;
-  width: 28px;
-  background: var(--blue);
+.portrait {
+  flex: none;
+  width: clamp(78px, 7vw, 100px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px white, 0 0 0 4px var(--line);
 }
 h1,
 h2,
@@ -720,12 +722,15 @@ aside a,
   }
   .opening {
     width: 100%;
-    padding: 52px 0 0;
+    padding: 36px 0 0;
   }
   .eyebrow {
     font-size: 11px;
     letter-spacing: 1px;
-    gap: 10px;
+    gap: 16px;
+  }
+  .portrait {
+    width: 72px;
   }
   .hero h1 {
     font-size: clamp(45px, 13.3vw, 75px);

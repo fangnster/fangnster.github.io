@@ -25,6 +25,7 @@ export function GET() {
   );
   return Response.json({
     name: person.name,
+    image: site + '/art/ning-fang.webp',
     alternateName: [person.nameZh, person.handle],
     degree: person.degree,
     github: person.github,

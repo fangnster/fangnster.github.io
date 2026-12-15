@@ -74,6 +74,7 @@ export function structuredData(lang, path, title, description, article) {
     alternateName: [person.nameZh, person.handle],
     honorificSuffix: person.degree,
     url: site + '/',
+    image: site + '/art/ning-fang.webp',
     sameAs: [person.github],
     email: person.email,
     jobTitle: data.title,

@@ -48,6 +48,11 @@ for (const url of urls) {
   assert.equal(person['@type'], 'Person');
   assert.equal(person.name, profile.name);
   assert.equal(person.email, profile.email);
+  assert.equal(person.image, base + '/art/ning-fang.webp');
+  assert.equal(person.image, profile.image);
+  if (enPath === '/') {
+    assert(html.includes('src="/art/ning-fang.webp"') && html.includes(zh ? 'alt="方宁"' : 'alt="Ning Fang"'), url);
+  }
   assert.equal(page.url, url);
   assert.equal(page.inLanguage, lang);
   assert(
