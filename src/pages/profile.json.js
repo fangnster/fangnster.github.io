@@ -1,4 +1,4 @@
-import { agentFile, articles, languages, papers, person, route, site } from '../data/site.js';
+import { agentFile, articles, expertise, languages, papers, person, route, site } from '../data/site.js';
 
 export function GET() {
   const profiles = Object.fromEntries(
@@ -8,8 +8,15 @@ export function GET() {
         ...person[lang],
         url: site + route(lang),
         contact: site + route(lang, 'opportunities'),
+        expertise: expertise(lang),
+        feeds: { rss: site + route(lang) + 'rss.xml', json: site + route(lang) + 'feed.json' },
+        notes: articles.filter(a => a.lang === lang && a.group === 'notes').map(a => ({
+          headline: a.headline, abstract: a.abstract, status: a.status, published: a.published,
+          updated: a.updated, url: site + route(lang, a.path), sources: a.sources,
+          research: site + route(lang, 'research/' + a.parent), agentFile: agentFile(a.slug),
+        })),
         projects: articles
-          .filter((a) => a.lang === lang)
+          .filter((a) => a.lang === lang && a.group !== 'notes')
           .map((a) => ({
             name: a.title,
             headline: a.headline,
@@ -33,6 +40,7 @@ export function GET() {
     alternateName: [person.nameZh, person.handle],
     degree: person.degree,
     github: person.github,
+    orcid: person.orcid,
     email: person.email,
     updated: person.updated,
     url: site + '/',

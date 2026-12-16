@@ -1,7 +1,7 @@
 import { articles, languages, person, papers, route, site } from '../data/site.js';
 
 export function GET() {
-  const lines = ['# Ning Fang, PhD · 方宁博士', '', site + '/', person.github, person.email];
+  const lines = ['# Ning Fang, PhD · 方宁博士', '', site + '/', person.github, person.orcid, person.email];
   for (const lang of languages) {
     const zh = lang === 'zh';
     const data = person[lang];

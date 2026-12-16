@@ -582,6 +582,52 @@ aside a,
 :lang(zh-Hans) p {
   line-height: 1.85;
 }
+.feeds, .note-entry {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 21px 0;
+  border-top: 1px solid var(--line);
+}
+.feeds a, .evidence-list a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.note-entry small {
+  flex: 0 0 26%;
+  color: var(--text);
+}
+.note-entry h3 {
+  font: 400 clamp(22px, 2vw, 29px)/1.25 var(--serif);
+  flex: 1;
+}
+.note-entry:hover h3, .evidence-list summary:hover {
+  color: var(--blue);
+}
+.evidence-list details {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.evidence-list summary {
+  font-size: 18px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.evidence-list a {
+  display: block;
+  margin-top: 9px;
+}
+footer.wrap { flex-wrap: wrap; }
+@media (max-width: 880px) {
+  .note-entry { flex-wrap: wrap; gap: 8px 14px; }
+  .note-entry small { flex-basis: 100%; }
+}
+@media (min-width: 881px) and (max-width: 1150px) {
+  .desktop { gap: 14px; }
+  .bar { gap: 12px; }
+  .actions { gap: 14px; }
+}
 @media (max-width: 1070px) {
   .wrap {
     width: 90%;

@@ -7,7 +7,7 @@ export async function GET() {
   const details = {};
   for (const a of articles) {
     (details[a.slug] ??= {})[a.lang] = {
-      name: a.title, headline: a.headline, abstract: a.abstract,
+      group: a.group, published: a.published, name: a.title, headline: a.headline, abstract: a.abstract,
       summary: a.summary, status: a.status, updated: a.updated,
       url: site + route(a.lang, a.path), repository: a.code, reference: a.proof,
       profile: { id: profile.id, name: profile.name, alternateName: profile.alternateName },

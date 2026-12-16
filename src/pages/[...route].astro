@@ -4,9 +4,11 @@ import '@fontsource/stix-two-text/latin-400.css';
 import '@fontsource/stix-two-text/latin-400-italic.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/site.css';
+import { notesFor } from '../data/feeds.js';
 import Icon from '../Icon.astro';
 import {
   agentFile,
+  expertise,
   articles,
   person,
   menus,
@@ -37,6 +39,7 @@ const nav = menus[lang],
 const home = !path;
 const group = path.split('/')[0] || 'home';
 const entries = articles.filter((a) => a.lang === lang);
+const notes = notesFor(lang);
 const research = entries.filter((a) => a.group === 'research');
 const projects = entries.filter((a) => a.group === 'projects');
 const current = entries.find((a) => a.path === path);
@@ -67,6 +70,10 @@ const descriptions = {
     'My work on banking AI, recursive self-improvement and prediction markets keeps bringing me back to one question. What could we have known at the moment we had to decide?',
     '从银行智能体、递归自我改进到预测市场，我都习惯把时间往回拨一点。回到评审人落笔、智能体改代码、交易员下单的那一刻，看看当时手里有哪些线索。',
   ),
+  notes: t(
+    'Short experiments and worked examples from my research. Each note starts with a question you can check for yourself.',
+    '把研究里容易忽略的细节写成能动手核对的小例子。这里有评测设计、模拟交易和银行评审中的证据问题。',
+  ),
   projects: t(
     'I’ve worked on open-source tools for hiring and job hunting, audit teams and personal finance. With SkillSeal, I’m exploring how people can share and sell the workflows they build for AI assistants.',
     '我做了千里策，帮招聘方找人才、求职者找工作，也参与过审计和链上理财工具的开发。最近在做的 SkillSeal，让大家可以把自己用得顺手的 AI 工作方法打包，分享或卖给别人。',
@@ -80,8 +87,9 @@ const descriptions = {
     '我对智能体评测、金融 AI 和多智能体系统方面的技术岗位与研究合作感兴趣。选一个话题，写信告诉我你在做什么、希望我参与哪一部分就好。',
   ),
 };
+const notesTitle = t('Research notes', '研究笔记');
 const heading =
-  current?.title ||
+  current?.title || (path === 'notes' && notesTitle) ||
   (path === 'about'
     ? t('About me', '关于我')
     : path === 'opportunities'
@@ -92,10 +100,10 @@ const title = home
   : [current?.headline || heading, name].join(' | ');
 const description = current?.abstract || descriptions[group];
 const schema = structuredData(lang, path, title, description, current);
-const navKeys = ['home', 'research', 'projects', 'publications', 'about'];
+const navKeys = ['home', 'research', 'notes', 'projects', 'publications', 'about'];
 const related = current
   ? entries.filter((a) =>
-      ({
+      a.slug === current.parent || a.parent === current.slug || ({
         'agent-rsi': ['ai-agents', 'audit-ai'],
         polymarket: ['solonai', 'agent-rsi'],
         'ai-agents': ['audit-ai', 'solonai'],
@@ -131,6 +139,8 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
     <meta property="og:image" content={site + (current ? illustration(current) : cover)} />
     <link rel="icon" href="/icon.svg" />
     <link rel="help" type="text/plain" href="/llms.txt" title="Research and sources" />
+    <link rel="alternate" type="application/rss+xml" title={notesTitle} href={site + link() + 'rss.xml'} />
+    <link rel="alternate" type="application/feed+json" title={notesTitle} href={site + link() + 'feed.json'} />
     <link rel="canonical" href={site + link(path)} />
     {['en', 'zh', 'x-default'].map((locale) => (
       <link
@@ -212,7 +222,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
             </h1>
             <p>{data.intro}</p>
             <div class="direct">
-              <a href={person.github}>
+              <a href={person.github} rel="me">
                 <Icon name="github" size={20} />
                 GitHub
                 <Icon name="ext" size={16} />
@@ -318,6 +328,26 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
           ))}
         </section>
       )}
+      {(home || path === 'notes' || path === 'research') && (
+        <section class:list={['list', 'notes', {ruled: path !== 'notes'}]}>
+          {path !== 'notes' && <div class="sectionhead">
+            <h2>{notesTitle}</h2>
+            <a href={link('notes')}>{t('All notes', '全部笔记')} <Icon /></a>
+          </div>}
+          {path === 'notes' && <div class="feeds">
+            <span>{t('Subscribe', '订阅笔记')}</span>
+            <a href={link() + 'rss.xml'}>RSS</a>
+            <a href={link() + 'feed.json'}>JSON Feed</a>
+          </div>}
+          {notes.slice(0, home ? 3 : undefined).map(item => (
+            <a class="note-entry" href={link(item.path)}>
+              <small><time datetime={item.published}>{item.published}</time> · {item.status}</small>
+              <h3>{item.headline}</h3>
+              <Icon name="ext" size={19} />
+            </a>
+          ))}
+        </section>
+      )}
       {current && (
         <article>
           <div class="pageintro">
@@ -355,7 +385,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
               )}
             </div>
             <aside>
-              <h2>{t('Related work', '相关研究与项目')}</h2>
+              <h2>{t('Related reading', '延伸阅读')}</h2>
               {related.length ? (
                 related.map((a) => (
                   <a href={link(a.path)}>
@@ -434,6 +464,16 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
               <Icon />
             </a>
           </div>
+          <h2>{t('Work by topic', '按领域查阅')}</h2>
+          <div class="evidence-list">
+            {expertise(lang).map(item => (
+              <details id={item.id}>
+                <summary>{item.skill}</summary>
+                <p>{item.description}</p>
+                {item.links.map(source => <a href={source.url}>{source.title} <Icon size={14} /></a>)}
+              </details>
+            ))}
+          </div>
           <h2>{t('Postdoctoral research', '博士后研究')}</h2>
           <div>
             {person.researchPosts.map((r) => (
@@ -452,6 +492,8 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
               </section>
             ))}
           </div>
+          <h2>{t('Researcher ID', '研究者标识')}</h2>
+          <div><a class="patent-ref" rel="me" href={person.orcid}>ORCID {person.orcid.split('/').at(-1)} <Icon name="ext" size={15} /></a></div>
           <h2>{t('Professional service', '学术活动')}</h2>
           <p>
             {t(
@@ -501,7 +543,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
       </a>
       <a href={agentFile(current?.slug)} rel="alternate" type="application/json"
         title={t('Public data with aggregate request counts', '公开资料，按天汇总请求次数')}>
-        {current ? t('Project JSON', '项目 JSON') : t('Agent profile', 'Agent 资料')}
+        {current?.group === 'notes' ? t('Note JSON','笔记 JSON') : current ? t('Project JSON', '项目 JSON') : t('Agent profile', 'Agent 资料')}
         <Icon name="ext" size={14} />
       </a>
       <a href="/profile.json">

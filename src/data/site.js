@@ -1,3 +1,4 @@
+import { evidence } from './evidence.js';
 import person from './profile.json';
 import papers from './publications.json';
 
@@ -10,6 +11,7 @@ export const menus = {
   en: {
     home: 'Home',
     research: 'Research',
+    notes: 'Notes',
     projects: 'Projects',
     publications: 'Publications',
     about: 'About',
@@ -18,6 +20,7 @@ export const menus = {
   zh: {
     home: '首页',
     research: '研究',
+    notes: '研究笔记',
     projects: '项目',
     publications: '学术成果',
     about: '关于我',
@@ -37,6 +40,7 @@ const writing = import.meta.glob('../writing/*/*.md', { eager: true });
 export const articles = Object.entries(writing)
   .map(([file, doc]) => ({
     ...doc.frontmatter,
+    title: doc.frontmatter.title || doc.frontmatter.headline,
     ...publicNotes(file, doc.frontmatter),
     lang: file.split('/').at(-2),
     path: doc.frontmatter.group + '/' + doc.frontmatter.slug,
@@ -51,12 +55,30 @@ export function route(lang, path = '') {
 export const routes = [
   '',
   'research',
+  'notes',
   'projects',
   'publications',
   'about',
   'opportunities',
   ...articles.filter((a) => a.lang === 'en').map((a) => a.path),
 ];
+
+export function expertise(lang) {
+  return evidence.map(item => {
+    const [skill, description] = item[lang];
+    const links = [];
+    for (const slug of [item.work, item.note].filter(Boolean)) {
+      const a = articles.find(a => a.lang === lang && a.slug === slug);
+      links.push({ type: a.group, title: a.headline, url: site + route(lang, a.path) });
+      if (a.code) links.push({ type: 'code', title: 'GitHub', url: a.code });
+    }
+    if (item.record) {
+      const p = papers.find(p => p.code === item.record || p.url === 'https://doi.org/' + item.record);
+      links.push({ type: p.type, title: p.code || 'WWW Companion 2025', url: p.url });
+    }
+    return { id: item.id, skill, description, links };
+  });
+}
 
 export function lastModified(lang, path) {
   const dates = articles.filter(a => a.lang === lang && (!path || a.group === path || a.path === path))
@@ -94,11 +116,11 @@ export function structuredData(lang, path, title, description, article) {
     honorificSuffix: person.degree,
     url: site + '/',
     image: site + '/art/ning-fang.webp',
-    sameAs: [person.github],
+    sameAs: [person.github, person.orcid],
     email: person.email,
     jobTitle: data.title,
     description: data.intro,
-    identifier: person.handle,
+    identifier: [person.handle, { '@type': 'PropertyValue', propertyID: 'ORCID', value: person.orcid.split('/').at(-1), url: person.orcid }],
     subjectOf: articles.filter(a => a.lang === lang).map(a => ({
       '@type': 'WebPage', '@id': site + route(lang, a.path) + '#page',
       name: a.headline, url: site + route(lang, a.path),
@@ -127,8 +149,11 @@ export function structuredData(lang, path, title, description, article) {
   if (!path || path === 'about') page.mainEntity = author;
   if (article) {
     page.relatedLink = [agentFile(article.slug), ...article.sources];
+    if (article.parent) {
+      page.relatedLink.push(site + route(lang, 'research/' + article.parent));
+    }
     page.mainEntity = {
-      '@type': article.code ? 'SoftwareSourceCode' : 'Article',
+      '@type': article.code ? 'SoftwareSourceCode' : article.group === 'notes' ? 'BlogPosting' : 'Article',
       '@id': url + '#work',
       name: article.project || article.title,
       headline: article.headline,
@@ -140,6 +165,7 @@ export function structuredData(lang, path, title, description, article) {
       description: article.summary,
       url,
       dateModified: article.updated,
+      ...(article.published ? { datePublished: article.published, citation: article.sources } : {}),
       ...(article.project ? { keywords: [article.project, article.title] } : {}),
       ...(article.code ? { codeRepository: article.code, contributor: author } : { author }),
     };
@@ -157,7 +183,7 @@ export function structuredData(lang, path, title, description, article) {
           ? { isPartOf: { '@type': 'CreativeWork', name: p.venue } }
           : { inSupportOf: 'PhD' }),
     }));
-  } else if (path === 'research' || path === 'projects') {
+  } else if (path === 'research' || path === 'projects' || path === 'notes') {
     page.mainEntity = {
       '@type': 'ItemList',
       itemListElement: articles

@@ -74,6 +74,9 @@ for (const url of urls) {
   assert.equal(person['@type'], 'Person');
   assert.equal(person.name, profile.name);
   assert.equal(person.email, profile.email);
+  assert(person.sameAs.includes(profile.orcid) && person.sameAs.includes(profile.github));
+  assert(guide.includes(profile.orcid) && fullText.includes(profile.orcid));
+  if (enPath === '/about/') assert(html.includes('href="' + profile.orcid + '"'));
   assert.equal(person.image, base + '/art/ning-fang.webp');
   assert.equal(person.image, profile.image);
   if (enPath === '/') {
@@ -155,12 +158,50 @@ const source = JSON.parse(read('agent-source.json'));
 const agentOrigin = 'https://fang-research-profile.applymentor.workers.dev';
 assert.equal(profile.agentProfile, agentOrigin + '/profile.json');
 assert(read('llms.txt').includes(profile.agentProfile));
-assert.equal(Object.keys(source.details).length, en.projects.length);
+assert.equal(Object.keys(source.details).length, en.projects.length + en.notes.length);
 assert.doesNotMatch(JSON.stringify(source), /\/Users\/|REPORT_KEY|data-umami|<script|<!--|-----BEGIN .*PRIVATE KEY/i);
 for (const lang of ['en', 'zh']) {
   const sources = readdirSync('src/writing/' + lang).filter((file) => file.endsWith('.md'));
   assert(sources.length > 0);
-  assert.equal(profile.profiles[lang].projects.length, sources.length, lang+' project count');
+  const data = profile.profiles[lang];
+  assert.equal(data.projects.length + data.notes.length, sources.length, lang+' document count');
+  assert.equal(data.notes.length, en.notes.length);
+  assert(data.notes.length >= 3);
+  const about = built.get(data.url + 'about/');
+  assert.deepEqual(data.expertise.map(item=>item.id), en.expertise.map(item=>item.id));
+  assert(data.expertise.length >= 10);
+  for (const item of data.expertise) {
+    assert(about.includes(item.description) && about.includes(item.skill));
+    assert(item.links.length > 0);
+    for (const ref of item.links) {
+      assert(about.includes('href="' + ref.url + '"'));
+      if (ref.url.startsWith(base)) assert(urls.has(ref.url));
+      else assert(data.projects.some(p=>p.repository===ref.url) || profile.publications.some(p=>p.url===ref.url));
+    }
+  }
+  const rss = read(data.feeds.rss.slice(base.length+1));
+  const feed = JSON.parse(read(data.feeds.json.slice(base.length+1)));
+  assert.equal(feed.feed_url,data.feeds.json);
+  assert.equal(feed.items.length,data.notes.length);
+  assert.equal(rss.match(/<item>/g)?.length,data.notes.length);
+  for (const note of data.notes) {
+    const detail = source.details[note.url.split('/').at(-2)][lang];
+    const item = feed.items.find(i=>i.url===note.url);
+    assert.equal(item.content_text,detail.markdown);
+    assert.equal(item.title,note.headline);
+    assert.equal(detail.url,note.url);
+    assert.equal(detail.group,'notes');
+    assert.equal(detail.published,note.published);
+    assert(rss.includes('<link>'+note.url+'</link>'));
+    assert(guide.includes(note.url) && fullText.includes(note.url));
+    const html = built.get(note.url);
+    assert(html.includes('BlogPosting') && html.includes(note.headline));
+    assert(html.includes('href="'+new URL(note.research).pathname+'"'));
+    assert(built.get(note.research).includes('href="'+new URL(note.url).pathname+'"'));
+    for (const ref of note.sources) assert(html.includes('href="'+ref+'"'));
+    assert(html.includes(data.feeds.rss) && html.includes(data.feeds.json));
+    assert.equal(source.details[note.url.split('/').at(-2)].en.published,note.published);
+  }
 }
 assert.equal(en.projects.length, zh.projects.length);
 for (const entry of en.projects) {
