@@ -21,6 +21,7 @@ assert(read('llms.txt').includes(base + '/profile.json'));
 const titles = new Set();
 const descriptions = new Set();
 const built = new Map();
+let trackerId;
 for (const url of urls) {
   const path = new URL(url).pathname;
   const html = read(path.slice(1) + 'index.html');
@@ -41,7 +42,26 @@ for (const url of urls) {
     assert(urls.has(target) && html.includes('hreflang="' + locale + '" href="' + target + '"'), url);
   }
   const scripts = [...html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs)];
-  assert.equal(scripts.length, 1, url);
+  const tracker = scripts.find(([, attrs]) => attrs.includes('data-website-id'));
+  assert.equal(scripts.length, tracker ? 2 : 1, url);
+  const id = tracker?.[1].match(/data-website-id="([^"]+)"/)?.[1] || '';
+  trackerId ??= id;
+  assert.equal(id, trackerId, url);
+  if (tracker) {
+    assert(id && tracker[2] === '', url);
+    for (const attr of ['src="https://cloud.umami.is/script.js"', 'data-domains="fangnster.github.io"',
+      'data-do-not-track="true"', 'data-exclude-search="true"', 'data-exclude-hash="true"']) {
+      assert(tracker[1].includes(attr), url + ' ' + attr);
+    }
+  }
+  const eventCount = name => html.split('data-umami-event="' + name + '"').length - 1;
+  if (enPath === '/projects/applymentor/') {
+    assert.equal(eventCount('demo-recruiter'), 1);
+    assert.equal(eventCount('demo-job-seeker'), 1);
+  }
+  if (enPath === '/projects/solonai/') assert.equal(eventCount('preview-solonai'), 1);
+  if (enPath === '/projects/skillseal/') assert.equal(eventCount('demo-skillseal'), 1);
+  if (enPath !== '/opportunities/') assert(eventCount('contact-open') > 0, url);
   assert(scripts[0][1].includes('application/ld+json'), url);
   const graph = JSON.parse(scripts[0][2])['@graph'];
   const [person, page] = graph;
@@ -114,6 +134,7 @@ for (const url of urls) {
       }
     }
   }
+  assert.equal(eventCount('contact-email'), mailCount, url);
   if (enPath === '/opportunities/')
     assert(mailCount >= profile.profiles[zh ? 'zh' : 'en'].opportunities.length + 1, url);
 }

@@ -6,16 +6,12 @@ art: "lookout"
 title: "Prediction Markets"
 status: "Simulation study"
 project: "Polymarket"
-summary: "It’s easy to pick winning wallets on Polymarket with a month of hindsight. I rewind the trading history to see which ones I’d have picked at the start of that month."
+summary: "I built a replay and paper trading system to study copy trading on Polymarket. It tests which wallets a trader could have identified at the time and whether a follower could have obtained a similar price."
 updated: "2026-12-16"
 ---
 
-There are two places where I can give myself an unfair advantage in a simulation.
+If I pick the best wallets from this month’s leaderboard and follow them in a simulation from the first of the month, I’ve given myself a month’s worth of advance knowledge. My replay only shows the trading history available at each decision point.
 
-The first is the shortlist. If I pick wallets from this month’s leaderboard and start following them in a simulation on the first of the month, I’ve given myself a month’s worth of advance knowledge.
+Even if I pick the right wallet, I might miss the price. Say a wallet buys a contract at 40 cents. By the time I see the trade, the lowest offer is 47 cents. Sometimes there’s no seller at all.
 
-The second is the price. Say a wallet buys a contract at 40 cents. By the time I see the trade, the lowest offer is 47 cents. Copying the original price into my simulation saves me seven cents I couldn’t have saved in the market. Sometimes there’s no seller at all.
-
-I built a replay and paper trading system that lets me choose wallets using only the history available at each decision point. I can then vary the delay, change the price or let an order go unfilled.
-
-I’m interested in which signals survive those two checks. It would take live trading to establish whether any of them are profitable in practice.
+I simulate delays, price changes and unfilled orders to see which signals still hold up. These simulations alone can’t establish whether a strategy would be profitable in live trading.

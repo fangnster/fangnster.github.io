@@ -5,26 +5,20 @@ group: "projects"
 art: "bridge"
 title: "ApplyMentor"
 status: "Open source"
-summary: "I built ApplyMentor for both sides of a job search. A paper or a code change gives a recruiter and an engineer something specific to talk about."
+summary: "ApplyMentor is a local workspace for recruiters and job seekers. Recruiters can find people through papers and open-source work. Candidates can search for jobs, tailor a résumé and practise interviews."
 updated: "2026-12-16"
 code: "https://github.com/fangnster/applymentor"
 proof: "https://fangnster.github.io/applymentor/"
 ---
 
-“Optimised LLM inference” leaves me with much the same problem on either side of an interview. What did the engineer change, and who noticed the difference?
+I built both sides into one tool because a line like “Optimised LLM inference” leaves both people guessing. The recruiter wants to know what the engineer actually changed. The engineer has to decide which part of the work matters for this job.
 
-For the demo, I picked a change to the way an inference server batches requests. Grouping more requests together can increase throughput. I’d want to know what happened to the person who sent a very short request at the busiest time of day.
+**For recruiters**, a paper on arXiv or a merged change on GitHub can lead to a candidate. ApplyMentor keeps the source, questions to follow up on and a reminder date with the role. It can draft a first message and leaves the decision to send it to you.
 
-## If I’m hiring
+<a href="https://fangnster.github.io/applymentor/?lang=en#/demo-recruit/role/inference" data-umami-event="demo-recruiter">Try the recruiter workspace</a>
 
-I can start with a merged GitHub change and see who submitted it, or find the authors of a paper on arXiv. A byline alone won’t tell me who designed the benchmark. I can save the question, the source and a follow-up date under the role. ApplyMentor drafts a first message locally and leaves it to me to send.
+**For job seekers**, a job description helps narrow down which projects to include. If the team cares about response time, you might describe what you changed, how you tested it and how long users waited at peak times. You can then track the application and practise interviewing for that role.
 
-[Try the recruiter workspace](https://fangnster.github.io/applymentor/?lang=en#/demo-recruit/role/inference)
+<a href="https://fangnster.github.io/applymentor/?lang=en&amp;case=tech#/demo/discover" data-umami-event="demo-job-seeker">Try the job seeker workspace</a>
 
-## If I’m applying
-
-I can search for inference jobs and tailor my résumé to each opening. For a role where response time matters, I’d explain how I tested peak traffic and what happened to both throughput and wait times for short requests. After applying, I can track the application and practise answering that question in a mock interview.
-
-[Try the job seeker workspace](https://fangnster.github.io/applymentor/?lang=en&case=tech#/demo/discover)
-
-The people and roles in the demo are fictional. Install ApplyMentor locally to search real openings, papers and code. The core features work without a model API key, and your résumé can stay on your computer.
+The demos use fictional profiles and jobs. A local installation lets you search real openings and public work. Your résumé can stay on your computer, and the core features work without a model API key.

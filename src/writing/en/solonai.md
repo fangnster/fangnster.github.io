@@ -14,4 +14,4 @@ If I stake or lend my tokens today, can I get them back when I need them next mo
 
 SolonAI splits those questions among three agents. One explains how staking and lending work. Another compares options based on the amount, time horizon and appetite for risk. The third flags issues such as high-risk tokens and unlimited spending approvals.
 
-The [interface preview](https://github.com/fangnster/SolonAI/blob/main/README.en.md#interface-preview) uses sample data. Testing all three agents together online is still in progress.
+The <a href="https://github.com/fangnster/SolonAI/blob/main/README.en.md#interface-preview" data-umami-event="preview-solonai">interface preview</a> uses sample data. Testing all three agents together online is still in progress.

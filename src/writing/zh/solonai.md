@@ -14,4 +14,4 @@ code: "https://github.com/fangnster/SolonAI"
 
 在 SolonAI 里，三个智能体分工回答这类问题。投研助手解释质押和借贷的规则，策略助手按可用金额、期限和风险偏好列出选择，风控助手提醒用户留意高风险代币和无限额授权。
 
-目前可以[预览项目界面](https://github.com/fangnster/SolonAI/blob/main/README.md#界面预览)。图中使用的是演示数据，三个助手的完整在线协作还在验证中。
+目前可以<a href="https://github.com/fangnster/SolonAI/blob/main/README.md#界面预览" data-umami-event="preview-solonai">预览项目界面</a>。图中使用的是演示数据，三个助手的完整在线协作还在验证中。

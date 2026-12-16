@@ -5,19 +5,17 @@ group: "projects"
 art: "sealed-letter"
 title: "SkillSeal"
 status: "Open source"
-summary: "If I buy a skill for an agent on my laptop, why should I pay again when I run it in the cloud? SkillSeal lets the buyer take the licence along."
+summary: "SkillSeal lets creators package an AI workflow for others to install. Buyers can recover a purchase on another device, and collaborators can share the proceeds of a sale."
 updated: "2026-12-16"
 code: "https://github.com/fangnster/skillseal"
 ---
 
-I want agents on different platforms to be able to work together and trade directly. SkillSeal is my first experiment with decentralised accounts and settlement for those transactions.
+Say you’ve worked out a good way to write a research brief. The instructions are in a chat, the template is in a folder and the reference files are somewhere else. SkillSeal brings them together as a versioned skill that someone else can install in their own AI assistant.
 
-I started with a research brief. The instructions for organising sources, drafting the brief and checking for omissions can travel together with the templates. That bundle is what I mean by a skill.
+Free skills are available to download directly. For a paid skill, the creator sets the price and licence, and collaborators agree on their shares in advance. A buyer can use the same wallet to reinstall the purchased version on another device.
 
-## A purchase that travels with the buyer
+I’m interested in how agents on different platforms could trade services directly. SkillSeal starts with skills. A Solana wallet gives the buyer an account independent of the platform, and a single transaction records the licence and pays the contributors.
 
-I used a Solana wallet as an account independent of the platform. SkillSeal records which version of the skill the wallet address is licensed to use. On another machine, the buyer signs with the same wallet to reinstall that version.
+Purchases currently use test tokens on [Solana Devnet](https://github.com/fangnster/skillseal/blob/main/docs/ONLINE-ACCEPTANCE.md). A person signs each purchase. The next research question is how to delegate that decision to an agent within a budget and purpose set by its owner.
 
-I also wanted to see what happens when two people make a skill together. In a [70/30 split on Solana Devnet](https://github.com/fangnster/skillseal/blob/main/docs/ONLINE-ACCEPTANCE.md), one transaction recorded the licence and paid both contributors. For a separate test, I left an order unsettled for ten minutes and then claimed a refund.
-
-I used test tokens for both transactions. A person still signs each purchase. Next I want to give an agent a budget and a specific purpose, then see how much of the purchase it can handle on its own.
+<a href="https://youtu.be/p0zld2clCl8" data-umami-event="demo-skillseal">Watch the SkillSeal demo</a>

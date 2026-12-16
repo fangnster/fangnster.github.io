@@ -5,15 +5,17 @@ group: "research"
 art: "tugboats"
 title: "AI Agents"
 status: "Applied research"
-summary: "I led the design of a credit review agent for a bank. One of my priorities was making it easy for a reviewer to challenge a sentence in the report."
+summary: "My work in banking AI covers two tasks. A credit review agent helps reviewers draft reports and check the evidence. A separate system turns customer conversations into service tickets."
 updated: "2026-12-16"
 ---
+
+## Credit review
 
 Take a line like “The borrower relies too heavily on a handful of suppliers.”
 
 I’d want to know which suppliers, where the figures came from and what the bank’s lending policy says about that degree of concentration.
 
-In the system we put into production, the agent drafts the report. A reviewer can follow the links in a supply chain knowledge graph back to the companies and documents behind a claim, then weigh the evidence against lending policy and expert opinion.
+I led the design of the credit review system. In the version we put into production, the agent drafts the report. A reviewer can follow the links in a supply chain knowledge graph back to the companies and documents behind a claim, then weigh the evidence against lending policy and expert opinion.
 
 ## What happens after the customer hangs up?
 

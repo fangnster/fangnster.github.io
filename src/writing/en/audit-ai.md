@@ -5,22 +5,14 @@ group: "projects"
 art: "ledger"
 title: "AuditAI"
 status: "Open source"
-summary: "In AuditAI, a reviewer’s approval stays with the exact draft they read, even if an agent rewrites the report overnight."
+summary: "AuditAI is a workspace for audit teams. It helps auditors organise evidence, extract facts and draft working papers and reports. Reviewers can trace a finding back to its sources."
 updated: "2026-12-16"
 code: "https://github.com/fangnster/audit-ai-platform/tree/codex/auditai-task-http"
 proof: "https://github.com/fangnster/audit-ai-platform/actions/runs/41632597700"
 ---
 
-Suppose I approve an audit report on Monday. On Tuesday, a new document comes in and the agent revises one of the findings. My name could easily end up on a conclusion I’ve never seen.
+Evidence for a single finding can be spread across several files. By the third draft, a reviewer also needs to know which comments the team has addressed and what changed along the way.
 
-That’s why I tied each review to a specific draft and its supporting evidence. A revised draft needs a fresh decision. Access to those documents is checked separately for each audit case.
+Auditors group documents by engagement and ask the AI to list the relevant facts. They can correct an item directly or flag a concern and ask the AI to reread the source with that question in mind. They can then draw on facts from several documents to draft a working paper.
 
-## When should a task run twice?
-
-I wrote two tests for the worker that prepares the draft.
-
-In the first, I submitted a task and sent [five more copies of the message](https://github.com/fangnster/audit-ai-platform/blob/codex/auditai-task-http/backend/tests/test_taskflow_celery.py#L81-L93) through the queue. The worker recognised the duplicates and ran the task once.
-
-In the second, I [stopped the worker mid-task](https://github.com/fangnster/audit-ai-platform/blob/codex/auditai-task-http/backend/tests/test_taskflow_celery.py#L104-L112). This time a second attempt was essential. Once the first worker’s claim on the task expired, another worker could take over.
-
-In both tests, the reviewer got one draft. Judging whether its conclusions hold up still requires reading the evidence.
+I tied each review to the version the reviewer actually read. If new evidence changes a conclusion, the revised draft needs a fresh review. The auditor makes the final judgement.

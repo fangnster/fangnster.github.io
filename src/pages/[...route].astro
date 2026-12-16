@@ -67,8 +67,8 @@ const descriptions = {
     '我习惯把时间往回拨一点。先不看结果，回到评审人落笔、智能体改代码、交易员下单的那一刻，看看当时手里有哪些线索。',
   ),
   projects: t(
-    'These are open-source projects I’ve worked on. If you’re new here, try the two sides of the same interview in ApplyMentor.',
-    '这里放了几个我做过的开源项目。可以先试试千里策，拿同一份经历，当一回招聘方，再当一回应聘者。',
+    'I’ve worked on open-source tools for hiring and job hunting, audit teams and personal finance. With SkillSeal, I’m exploring how people can share and sell the workflows they build for AI assistants.',
+    '我做了千里策，帮招聘方找人才、求职者找工作，也参与过审计和链上理财工具的开发。最近在做的 SkillSeal，让大家可以把自己用得顺手的 AI 工作方法打包，分享或卖给别人。',
   ),
   publications: t(
     'For my PhD, I studied how the order of sentences affects our understanding of a passage. Years later, I found myself asking how much of a conversation a banking assistant needed to make sense of a customer’s last question.',
@@ -107,6 +107,10 @@ const related = current
   : [];
 const googleToken = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
+const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();
+if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
+  throw new Error('PUBLIC_UMAMI_WEBSITE_ID must be the Umami website UUID');
+}
 ---
 
 <!doctype html>
@@ -138,6 +142,12 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
       type="application/ld+json"
       set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')}
     ></script>
+    {umamiId && (
+      <script is:inline defer src="https://cloud.umami.is/script.js"
+        data-website-id={umamiId} data-domains="fangnster.github.io"
+        data-do-not-track="true" data-exclude-search="true" data-exclude-hash="true"
+        referrerpolicy="strict-origin"></script>
+    )}
   </head>
   <body>
     <a class="skip" href="#main">
@@ -161,7 +171,7 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
             <Icon name="globe" size={17} />
             {t('中文', 'EN')}
           </a>
-          <a class="contact" href={link('opportunities')}>
+          <a class="contact" href={link('opportunities')} data-umami-event="contact-open">
             {nav.opportunities}
             <Icon name="ext" size={16} />
           </a>
@@ -173,6 +183,7 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
               {[...navKeys, 'opportunities'].map((key) => (
                 <a
                   href={link(key === 'home' ? '' : key)}
+                  data-umami-event={key === 'opportunities' ? 'contact-open' : undefined}
                   aria-current={key === group ? 'page' : undefined}
                 >
                   {nav[key]}
@@ -202,7 +213,7 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
                 GitHub
                 <Icon name="ext" size={16} />
               </a>
-              <a href={invitation(lang)}>
+              <a href={invitation(lang)} data-umami-event="contact-email">
                 <Icon name="mail" size={20} />
                 {person.email}
               </a>
@@ -323,13 +334,13 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
               <Content />
               {current.code && (
                 <div class="references">
-                  <a class="textlink" href={current.code}>
+                  <a class="textlink" href={current.code} data-umami-event="project-code" data-umami-event-project={current.slug}>
                     <Icon name="github" />
                     GitHub
                     <Icon name="ext" />
                   </a>
                   {current.proof && (
-                    <a class="textlink" href={current.proof}>
+                    <a class="textlink" href={current.proof} data-umami-event={current.slug === 'applymentor' ? 'applymentor-home' : 'audit-tests'}>
                       {current.slug === 'applymentor'
                         ? t('Project home', '项目主页')
                         : t('View test run', '查看测试记录')}
@@ -449,12 +460,12 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
       {path === 'opportunities' && (
         <section class="invitations">
           {data.opportunities.map((topic) => (
-            <a href={invitation(lang, topic)}>
+            <a href={invitation(lang, topic)} data-umami-event="contact-email">
               <h3>{topic}</h3>
               <Icon name="mail" size={23} />
             </a>
           ))}
-          <a class="textlink" href={invitation(lang)}>
+          <a class="textlink" href={invitation(lang)} data-umami-event="contact-email">
             {person.email}
             <Icon name="ext" />
           </a>
@@ -471,7 +482,7 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
               )}
             </p>
           </div>
-          <a class="contact" href={link('opportunities')}>
+          <a class="contact" href={link('opportunities')} data-umami-event="contact-open">
             {nav.opportunities}
             <Icon name="ext" />
           </a>
