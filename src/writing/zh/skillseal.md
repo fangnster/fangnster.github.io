@@ -2,7 +2,7 @@
 order: 6
 slug: "skillseal"
 group: "projects"
-art: "agents"
+art: "sealed-letter"
 title: "SkillSeal"
 status: "开源项目"
 summary: "智能体可以跨平台直接协作和交易。SkillSeal 从 AI 技能交易入手，探索智能体的去中心化账户与结算体系。"

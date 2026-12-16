@@ -2,7 +2,7 @@
 order: 5
 slug: "solonai"
 group: "projects"
-art: "agents"
+art: "abacus"
 title: "SolonAI"
 status: "Contributor"
 summary: "Wallet data and quote handling for a multi-agent financial assistant on Solana."

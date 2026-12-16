@@ -2,7 +2,7 @@
 order: 4
 slug: "audit-ai"
 group: "projects"
-art: "agents"
+art: "ledger"
 title: "AuditAI"
 status: "Open source"
 summary: "An audit workspace that links draft findings to source evidence and review decisions."

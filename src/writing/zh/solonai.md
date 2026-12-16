@@ -2,7 +2,7 @@
 order: 5
 slug: "solonai"
 group: "projects"
-art: "agents"
+art: "abacus"
 title: "SolonAI"
 status: "开源贡献"
 summary: "为 Solana 上的多智能体金融助手处理钱包数据与报价。"

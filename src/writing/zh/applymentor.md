@@ -2,7 +2,7 @@
 order: 3
 slug: "applymentor"
 group: "projects"
-art: "agents"
+art: "bridge"
 title: "千里策 ApplyMentor"
 status: "开源项目"
 summary: "招聘方从论文和代码贡献中找人才，求职者按技能找工作、改简历、练面试。"

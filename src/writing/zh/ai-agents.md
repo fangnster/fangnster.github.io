@@ -2,7 +2,7 @@
 order: 0
 slug: "ai-agents"
 group: "research"
-art: "agents"
+art: "tugboats"
 title: "AI 智能体"
 status: "应用研究"
 summary: "我为金融业务设计多智能体协作系统，研究任务中断后如何恢复，以及怎样让人复核关键决策。"

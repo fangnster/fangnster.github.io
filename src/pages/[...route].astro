@@ -40,6 +40,8 @@ const research = entries.filter((a) => a.group === 'research');
 const projects = entries.filter((a) => a.group === 'projects');
 const current = entries.find((a) => a.path === path);
 const Content = current?.Content;
+const cover = '/art/shanghai-notes.webp';
+const illustration = (item: { art: string }) => '/art/' + item.art + '.webp';
 const groups = [
   {
     id: 'patents',
@@ -121,7 +123,7 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
     <meta property="og:description" content={description} />
     <meta property="og:type" content={current ? 'article' : 'website'} />
     <meta property="og:url" content={site + link(path)} />
-    <meta property="og:image" content={site + '/art/orbit.webp'} />
+    <meta property="og:image" content={site + (current ? illustration(current) : cover)} />
     <link rel="icon" href="/icon.svg" />
     <link rel="canonical" href={site + link(path)} />
     {['en', 'zh', 'x-default'].map((locale) => (
@@ -206,8 +208,14 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
               </a>
             </div>
           </div>
-          <div class="model" aria-hidden="true">
-            <img src="/art/orbit.webp" width="1300" height="980" fetchpriority="high" alt="" />
+          <div class="sketch">
+            <img
+              src={cover}
+              width="1536"
+              height="1024"
+              fetchpriority="high"
+              alt={t('A sketch of the Shanghai skyline and a notebook with a four-layer graph.', '上海黄浦江畔的速写，近处的研究笔记上画着四层图。')}
+            />
           </div>
         </section>
       )}
@@ -243,9 +251,9 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
           )}
           <div class="cards">
             {research.map((item) => (
-              <a class={'card ' + item.art} href={link(item.path)}>
+              <a class="card" href={link(item.path)}>
                 <div class="art">
-                  <img src={'/art/' + item.art + '.webp'} width="800" height="320" alt="" />
+                  <img src={illustration(item)} width="1000" height="400" loading="lazy" alt="" />
                 </div>
                 <div class="cardbody">
                   <h3>
@@ -310,6 +318,7 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
             </div>
           </div>
           <div class="story">
+            <img class="story-art" width="1000" height="400" src={illustration(current)} alt="" />
             <div class="prose">
               <Content />
               {current.code && (
@@ -333,7 +342,6 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
               )}
             </div>
             <aside>
-              <img width="800" height="320" src={'/art/' + current.art + '.webp'} alt="" />
               <h2>{t('Related work', '相关研究与项目')}</h2>
               {related.length ? (
                 related.map((a) => (

@@ -2,7 +2,7 @@
 order: 1
 slug: "agent-rsi"
 group: "research"
-art: "recursion"
+art: "paper-flight"
 title: "递归自我改进"
 status: "研究中"
 project: "AgentRSI"

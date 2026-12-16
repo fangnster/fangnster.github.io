@@ -2,7 +2,7 @@
 order: 6
 slug: "skillseal"
 group: "projects"
-art: "agents"
+art: "sealed-letter"
 title: "SkillSeal"
 status: "Open source"
 summary: "AI agents can collaborate and trade directly across platforms. SkillSeal explores decentralized accounts and settlement through AI skill purchases."

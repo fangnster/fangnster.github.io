@@ -2,7 +2,7 @@
 order: 3
 slug: "applymentor"
 group: "projects"
-art: "agents"
+art: "bridge"
 title: "ApplyMentor"
 status: "Open source"
 summary: "Recruiters find talent through papers and code. Job seekers find roles, tailor résumés and practice interviews."

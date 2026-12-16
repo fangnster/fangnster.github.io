@@ -2,7 +2,7 @@
 order: 4
 slug: "audit-ai"
 group: "projects"
-art: "agents"
+art: "ledger"
 title: "AuditAI"
 status: "开源项目"
 summary: "将审计发现草稿、原始证据和人工复核决定关联起来。"

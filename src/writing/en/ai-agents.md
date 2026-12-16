@@ -2,7 +2,7 @@
 order: 0
 slug: "ai-agents"
 group: "research"
-art: "agents"
+art: "tugboats"
 title: "AI Agents"
 status: "Applied research"
 summary: "I design multi-agent systems for financial workflows, with checks for interrupted tasks and decisions that need human review."

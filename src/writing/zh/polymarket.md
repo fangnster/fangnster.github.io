@@ -2,7 +2,7 @@
 order: 2
 slug: "polymarket"
 group: "research"
-art: "markets"
+art: "lookout"
 title: "预测市场"
 status: "模拟研究"
 project: "Polymarket"

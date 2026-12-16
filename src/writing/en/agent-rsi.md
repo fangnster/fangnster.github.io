@@ -2,7 +2,7 @@
 order: 1
 slug: "agent-rsi"
 group: "research"
-art: "recursion"
+art: "paper-flight"
 title: "Recursive Self-Improvement"
 status: "Ongoing research"
 project: "AgentRSI"

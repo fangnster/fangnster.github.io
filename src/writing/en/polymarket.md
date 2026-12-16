@@ -2,7 +2,7 @@
 order: 2
 slug: "polymarket"
 group: "research"
-art: "markets"
+art: "lookout"
 title: "Prediction Markets"
 status: "Simulation study"
 project: "Polymarket"
