@@ -1,3 +1,4 @@
+import { figure } from './findings.js';
 import { evidence } from './evidence.js';
 import person from './profile.json';
 import papers from './publications.json';
@@ -34,7 +35,11 @@ function publicNotes(file, entry) {
     .replaceAll('&amp;', '&').trim();
   const links = [...markdown.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(m => m[1]);
   const sources = [...new Set([entry.code, entry.proof, ...links].filter(Boolean))];
-  return { markdown, sources };
+  const portable = markdown.replaceAll('](/', '](' + site + '/');
+  const chart = figure(entry.finding, file.split('/').at(-2));
+  if (!chart) return { markdown: portable, sources };
+  const csv = site + chart.csv;
+  return { chart, markdown: chart.text + '\n[CSV](' + csv + ')\n\n' + portable, sources: [...sources, csv] };
 }
 const writing = import.meta.glob('../writing/*/*.md', { eager: true });
 export const articles = Object.entries(writing)
@@ -67,7 +72,8 @@ export function expertise(lang) {
   return evidence.map(item => {
     const [skill, description] = item[lang];
     const links = [];
-    for (const slug of [item.work, item.note].filter(Boolean)) {
+    const results = articles.filter(a => a.lang === lang && a.finding && a.parent === item.work);
+    for (const slug of [item.work, ...results.map(a => a.slug), item.note].filter(Boolean)) {
       const a = articles.find(a => a.lang === lang && a.slug === slug);
       links.push({ type: a.group, title: a.headline, url: site + route(lang, a.path) });
       if (a.code) links.push({ type: 'code', title: 'GitHub', url: a.code });
@@ -165,7 +171,10 @@ export function structuredData(lang, path, title, description, article) {
       description: article.summary,
       url,
       dateModified: article.updated,
-      ...(article.published ? { datePublished: article.published, citation: article.sources } : {}),
+      ...(article.published ? { datePublished: article.published } : {}),
+      ...(article.chart ? { associatedMedia: { '@type': 'MediaObject', name: article.chart.title,
+        contentUrl: site + article.chart.csv, encodingFormat: 'text/csv' } }
+        : article.sources.length && article.published ? {citation:article.sources} : {}),
       ...(article.project ? { keywords: [article.project, article.title] } : {}),
       ...(article.code ? { codeRepository: article.code, contributor: author } : { author }),
     };

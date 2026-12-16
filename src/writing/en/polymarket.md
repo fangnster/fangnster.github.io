@@ -23,3 +23,7 @@ Here’s a hypothetical trade. A wallet buys 100 contracts at 40 cents each. By 
 What if only 20 contracts are available at 47 cents? That quote tells me the cost of buying 20. It tells me nothing about the price of the other 80. A replay that fills the whole order at 47 cents still gives me a price I might never have obtained.
 
 I simulate delays, price changes and unfilled orders to see which signals still hold up. These simulations alone can’t establish whether a strategy would be profitable in live trading.
+
+## What can a market count hide?
+
+In a December 2026 replay, I counted 36 simulated fills with distinct market IDs. Twelve of them referred to just four games. The [event-level comparison](/notes/polymarket-event-overlap/) traces the eight fills that disappeared when I limited each identified game to one fill.

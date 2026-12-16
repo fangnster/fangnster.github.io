@@ -4,6 +4,7 @@ import '@fontsource/stix-two-text/latin-400.css';
 import '@fontsource/stix-two-text/latin-400-italic.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/site.css';
+import ResultChart from '../ResultChart.astro';
 import { notesFor } from '../data/feeds.js';
 import Icon from '../Icon.astro';
 import {
@@ -71,8 +72,8 @@ const descriptions = {
     '从银行智能体、递归自我改进到预测市场，我都习惯把时间往回拨一点。回到评审人落笔、智能体改代码、交易员下单的那一刻，看看当时手里有哪些线索。',
   ),
   notes: t(
-    'Short experiments and worked examples from my research. Each note starts with a question you can check for yourself.',
-    '把研究里容易忽略的细节写成能动手核对的小例子。这里有评测设计、模拟交易和银行评审中的证据问题。',
+    'Results from AgentRSI simulations and Polymarket replays, alongside test designs and worked examples. The charts include downloadable summary data.',
+    '这里记录了 AgentRSI 的模拟实验和 Polymarket 的历史回放结果，图表下方可以下载汇总数据。另有评测设计和可以动手核对的例子。',
   ),
   projects: t(
     'I’ve worked on open-source tools for hiring and job hunting, audit teams and personal finance. With SkillSeal, I’m exploring how people can share and sell the workflows they build for AI assistants.',
@@ -97,13 +98,14 @@ const heading =
       : nav[group]);
 const title = home
   ? name + ' | ' + data.themes.join(' · ')
-  : [current?.headline || heading, name].join(' | ');
+  : [current?.headline || heading, current?.finding && current.parent === 'agent-rsi' && 'AgentRSI', name].filter(Boolean).join(' | ');
 const description = current?.abstract || descriptions[group];
 const schema = structuredData(lang, path, title, description, current);
 const navKeys = ['home', 'research', 'notes', 'projects', 'publications', 'about'];
 const related = current
   ? entries.filter((a) =>
-      a.slug === current.parent || a.parent === current.slug || ({
+      a.slug === current.parent || a.parent === current.slug ||
+      (current.finding && a.finding && a.parent === current.parent && a.slug !== current.slug) || ({
         'agent-rsi': ['ai-agents', 'audit-ai'],
         polymarket: ['solonai', 'agent-rsi'],
         'ai-agents': ['audit-ai', 'solonai'],
@@ -331,7 +333,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
       {(home || path === 'notes' || path === 'research') && (
         <section class:list={['list', 'notes', {ruled: path !== 'notes'}]}>
           {path !== 'notes' && <div class="sectionhead">
-            <h2>{notesTitle}</h2>
+            <h2>{home ? t('Latest findings','近期研究进展') : notesTitle}</h2>
             <a href={link('notes')}>{t('All notes', '全部笔记')} <Icon /></a>
           </div>}
           {path === 'notes' && <div class="feeds">
@@ -339,13 +341,20 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
             <a href={link() + 'rss.xml'}>RSS</a>
             <a href={link() + 'feed.json'}>JSON Feed</a>
           </div>}
-          {notes.slice(0, home ? 3 : undefined).map(item => (
-            <a class="note-entry" href={link(item.path)}>
-              <small><time datetime={item.published}>{item.published}</time> · {item.status}</small>
-              <h3>{item.headline}</h3>
-              <Icon name="ext" size={19} />
-            </a>
-          ))}
+          {[true, false].map(isFinding => {
+            const items = notes.filter(item => Boolean(item.finding) === isFinding);
+            if (!items.length || (home && !isFinding)) return null;
+            return <div class="note-group" id={isFinding ? 'findings' : 'methods'}>
+              {!home && <h2>{isFinding ? t('Research findings', '研究进展') : t('Methods and examples', '研究方法与示例')}</h2>}
+              {items.slice(0, home ? 3 : undefined).map(item => (
+                <a class="note-entry" href={link(item.path)}>
+                  <small><time datetime={item.published}>{item.published}</time> · {item.status}</small>
+                  <h3>{item.headline}</h3>
+                  <Icon name="ext" size={19} />
+                </a>
+              ))}
+            </div>;
+          })}
         </section>
       )}
       {current && (
@@ -365,6 +374,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
           <div class="story">
             <img class="story-art" width="1000" height="400" src={illustration(current)} alt="" />
             <div class="prose">
+              {current.chart && <ResultChart chart={current.chart} lang={lang} />}
               <Content />
               {current.code && (
                 <div class="references">

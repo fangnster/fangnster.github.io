@@ -1,0 +1,71 @@
+---
+import { site } from './data/site.js';
+const { chart, lang } = Astro.props;
+const zh = lang === 'zh';
+const interval = chart.key === 'transfer';
+const events = chart.key === 'events';
+const pct = (v:number) => ((v+10)/115*100)+'%';
+---
+<figure>
+  <div class="kicker">{chart.source}</div>
+  <figcaption>{chart.title}</figcaption>
+  {chart.rows.map(row => (
+    <div class="item">
+      <div class="label">
+        <span>{row.label}</span>
+        <span class="numbers"><b>{row.amount}</b>{row.detail && <span>{row.detail}</span>}</span>
+      </div>
+      {interval ? (
+        <div class="scale" aria-hidden="true">
+          <i class="zero" style={{left:pct(0)}}></i>
+          {row.lo != null && <i class="range" style={{left:pct(row.lo),width:((row.hi-row.lo)/115*100)+'%'}}></i>}
+          <i class="point" style={{left:pct(row.value)}}></i>
+        </div>
+      ) : events ? (
+        <div class="units" aria-hidden="true">
+          {Array.from({length:row.value},(_,i) => <i class:list={{marked:i>=row.hi}}></i>)}
+        </div>
+      ) : (
+        <div class="bar" aria-hidden="true"><i style={{width:(row.value/0.35*100)+'%'}}></i></div>
+      )}
+    </div>
+  ))}
+  {interval && <div class="ticks" aria-hidden="true">
+    {[0,25,50,75,100].map(n=><span style={{left:pct(n)}}>{n}%</span>)}
+  </div>}
+  {events && <div class="legend">
+    <span>{zh?'其他成交':'Other fills'}</span>
+    <span>{zh?'这 4 场比赛':'Four games'}</span>
+  </div>}
+  <div class="caption">{chart.caption}</div>
+  <a href={site + chart.csv} download>{zh?'下载图表数据':'Download chart data'} (CSV) ↓</a>
+</figure>
+<style>
+  figure {margin:0 0 2.2rem; padding:clamp(16px,3vw,30px); background:#f5f7fa; border-top:2px solid var(--ink);}
+  .kicker,.numbers,.ticks {font: 500 12px/1.4 var(--mono);font-variant-numeric:tabular-nums;}
+  .kicker {color:#455975;letter-spacing:.03em;}
+  figcaption {margin:8px 0 24px;font:400 clamp(23px,2.5vw,30px)/1.15 var(--serif);text-wrap:balance;}
+  .item+.item {margin-top:18px;}
+  .label,.numbers,.legend {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;}
+  .label {justify-content:space-between; font-size:15px; font-weight:550;}
+  .numbers b {font-size:15px;color:#1048ba;}
+  .numbers span,.caption,.legend {color:var(--text);}
+  .bar,.scale {margin-top:7px; height:10px;position:relative;background:#dee5ed;}
+  .bar i {display:block;background:var(--blue);height:100%;}
+  .scale {height:2px;margin:13px 0 24px;}
+  .scale i {display:block;position:absolute;top:50%;transform:translateY(-50%);}
+  .zero {height:20px;width:1px;background:#354760;}
+  .range {height:4px;background:#7699de;}
+  .point {width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--blue);}
+  .ticks {position:relative;height:16px;color:var(--text);font-size:11px;}
+  .ticks span {position:absolute;transform:translateX(-50%);}
+  .units {display:grid;grid-template-columns:repeat(36,1fr);gap:2px;margin-top:8px;}
+  .units i {height:20px;background:#94a6bb;}
+  .units i.marked {background:var(--blue);}
+  .legend {margin-top:12px;font-size:13px;}
+  .legend span:before {content:'';display:inline-block;width:10px;height:10px;background:#94a6bb;margin-right:6px;}
+  .legend span+span:before {background:var(--blue);}
+  .caption {margin:20px 0 10px;font-size:14px;line-height:1.6;}
+  a {font-size:14px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;}
+  @media(max-width:560px){.numbers {width:100%;}.ticks{font-size:10px;}}
+</style>

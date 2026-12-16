@@ -166,7 +166,25 @@ for (const lang of ['en', 'zh']) {
   const data = profile.profiles[lang];
   assert.equal(data.projects.length + data.notes.length, sources.length, lang+' document count');
   assert.equal(data.notes.length, en.notes.length);
-  assert(data.notes.length >= 3);
+  assert(data.notes.length >= 6);
+  const studies = data.notes.filter(n => n.sources.some(url => url.startsWith(base + '/figures/')));
+  assert(studies.length >= 3);
+  for (const study of studies) {
+    const url = study.sources.find(url => url.startsWith(base + '/figures/'));
+    const csv = read(new URL(url).pathname.slice(1));
+    const article = built.get(study.url);
+    const key = study.url.split('/').at(-2);
+    const body = source.details[key][lang].markdown;
+    assert(article.includes('<figcaption') && article.includes('href="' + url + '"'));
+    assert(article.includes('"contentUrl":"' + url + '"') && body.includes(url));
+    assert(fullText.includes(url));
+    assert.deepEqual(source.details[key].en.sources,source.details[key].zh.sources);
+    assert.doesNotMatch(csv + body, /0x[a-f0-9]{40}|\/Users\/|bbi9k6pg|\.npz|\.dylib|access_token/i);
+    for (const line of csv.trim().split(/\\r?\\n/).slice(1)) {
+      const value = line.split('","')[1].replaceAll('"', '');
+      assert(article.includes(value) && body.includes(value), key + ' missing chart value ' + value);
+    }
+  }
   const about = built.get(data.url + 'about/');
   assert.deepEqual(data.expertise.map(item=>item.id), en.expertise.map(item=>item.id));
   assert(data.expertise.length >= 10);

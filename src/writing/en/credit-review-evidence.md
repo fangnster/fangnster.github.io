@@ -1,5 +1,5 @@
 ---
-order: 9
+order: 12
 slug: "credit-review-evidence"
 group: "notes"
 parent: "ai-agents"

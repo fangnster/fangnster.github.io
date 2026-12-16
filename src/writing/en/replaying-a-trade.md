@@ -1,5 +1,5 @@
 ---
-order: 8
+order: 11
 slug: "replaying-a-trade"
 group: "notes"
 parent: "polymarket"

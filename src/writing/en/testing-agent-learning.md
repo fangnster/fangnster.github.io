@@ -1,5 +1,5 @@
 ---
-order: 7
+order: 10
 slug: "testing-agent-learning"
 group: "notes"
 parent: "agent-rsi"

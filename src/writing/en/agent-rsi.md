@@ -29,3 +29,7 @@ I give all three groups the same budget. What changes is the part of the system 
 The comparison I care about most is between the last two groups. If both outperform the first, that alone tells me very little about the value of letting the agent rewrite its learning rule.
 
 The framework records what changed between versions. I’ve reserved a set of tasks that never enter development. Whether the third approach has an advantage on those tasks is still an open question.
+
+## Can I trust the result of a short trial?
+
+To isolate how an agent chooses which experience to keep, I used simulated facility coverage problems. In one experiment I [set aside some feedback for a trial](/notes/agent-rsi-feedback-budget/). In another I held an earlier choice fixed and [changed the teaching examples](/notes/agent-rsi-transfer/). Both give me reasons to be cautious about picking a winner after a brief trial. Transfer to unfamiliar code still needs its own test.
