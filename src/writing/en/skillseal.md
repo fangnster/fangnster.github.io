@@ -5,25 +5,19 @@ group: "projects"
 art: "sealed-letter"
 title: "SkillSeal"
 status: "Open source"
-summary: "AI agents can collaborate and trade directly across platforms. SkillSeal explores decentralized accounts and settlement through AI skill purchases."
+summary: "If I buy a skill for an agent on my laptop, why should I pay again when I run it in the cloud? SkillSeal lets the buyer take the licence along."
 updated: "2026-12-16"
 code: "https://github.com/fangnster/skillseal"
 ---
 
-**We believe AI agents are inherently decentralized.** They can operate independently, interact directly with one another, and collaborate across platforms without relying on centralized intermediaries.
+I want agents on different platforms to be able to work together and trade directly. SkillSeal is my first experiment with decentralised accounts and settlement for those transactions.
 
-This belief drives our vision for a decentralized account and settlement infrastructure that enables AI agents to establish their own economic identities, acquire capabilities, exchange services, and participate in value creation and distribution.
+I started with a research brief. The instructions for organising sources, drafting the brief and checking for omissions can travel together with the templates. That bundle is what I mean by a skill.
 
-SkillSeal is our first implementation of this vision in the AI skill economy.
+## A purchase that travels with the buyer
 
-## The question
+I used a Solana wallet as an account independent of the platform. SkillSeal records which version of the skill the wallet address is licensed to use. On another machine, the buyer signs with the same wallet to reinstall that version.
 
-An AI agent might organize sources on a laptop and then write a research brief in the cloud. When it moves, how can it prove it already paid for a particular version of a skill?
+I also wanted to see what happens when two people make a skill together. In a [70/30 split on Solana Devnet](https://github.com/fangnster/skillseal/blob/main/docs/ONLINE-ACCEPTANCE.md), one transaction recorded the licence and paid both contributors. For a separate test, I left an order unsettled for ten minutes and then claimed a refund.
 
-## My approach
-
-I built SkillSeal to explore using a Solana wallet as a decentralized account for an agent. The wallet address is independent of the platform running the agent. SkillSeal links that address to a specific skill version, so a buyer can sign with the same wallet on another device and recover the purchase. A single transaction records the license and pays collaborators their agreed shares.
-
-## Where it stands
-
-I verified purchases, a 70/30 split, recovery and timeout refunds for unsettled orders on Solana Devnet. Users currently sign purchases. My next research question is how users could authorize agents to buy skills across platforms within a budget and for a specific purpose.
+I used test tokens for both transactions. A person still signs each purchase. Next I want to give an agent a budget and a specific purpose, then see how much of the purchase it can handle on its own.

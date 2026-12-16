@@ -6,18 +6,16 @@ art: "lookout"
 title: "Prediction Markets"
 status: "Simulation study"
 project: "Polymarket"
-summary: "I replay Polymarket wallet activity to test which signals a trader could have seen before deciding to follow a trade."
-updated: "2026-12-15"
+summary: "It’s easy to pick winning wallets on Polymarket with a month of hindsight. I rewind the trading history to see which ones I’d have picked at the start of that month."
+updated: "2026-12-16"
 ---
 
-## The question
+There are two places where I can give myself an unfair advantage in a simulation.
 
-I study wallet behavior on Polymarket. A wallet that looks successful today may have been difficult to identify a month ago. My research asks which signals a follower could actually have observed at the time.
+The first is the shortlist. If I pick wallets from this month’s leaderboard and start following them in a simulation on the first of the month, I’ve given myself a month’s worth of advance knowledge.
 
-## My approach
+The second is the price. Say a wallet buys a contract at 40 cents. By the time I see the trade, the lowest offer is 47 cents. Copying the original price into my simulation saves me seven cents I couldn’t have saved in the market. Sometimes there’s no seller at all.
 
-I reconstruct the available history at each decision time. I then simulate how a delay, a different price, or an order that cannot be filled changes the outcome. This keeps later results out of earlier selection decisions.
+I built a replay and paper trading system that lets me choose wallets using only the history available at each decision point. I can then vary the delay, change the price or let an order go unfilled.
 
-## Where it stands
-
-I built a replay and paper-trading workflow for comparing wallet signals under execution constraints. This work studies signal reliability. The results describe simulated decisions and do not establish live profitability.
+I’m interested in which signals survive those two checks. It would take live trading to establish whether any of them are profitable in practice.

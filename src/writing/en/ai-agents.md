@@ -5,18 +5,18 @@ group: "research"
 art: "tugboats"
 title: "AI Agents"
 status: "Applied research"
-summary: "I design multi-agent systems for financial workflows, with checks for interrupted tasks and decisions that need human review."
-updated: "2026-12-15"
+summary: "I led the design of a credit review agent for a bank. One of my priorities was making it easy for a reviewer to challenge a sentence in the report."
+updated: "2026-12-16"
 ---
 
-## The question
+Take a line like “The borrower relies too heavily on a handful of suppliers.”
 
-I design agents for work where several people and tools contribute to one decision. In banking, I led the design of a production credit review agent that combined supply-chain relationships with expert judgment and policy checks.
+I’d want to know which suppliers, where the figures came from and what the bank’s lending policy says about that degree of concentration.
 
-## My approach
+In the system we put into production, the agent drafts the report. A reviewer can follow the links in a supply chain knowledge graph back to the companies and documents behind a claim, then weigh the evidence against lending policy and expert opinion.
 
-An auditor approves a draft and a worker later regenerates it. Does the approval still apply? I bind the review to one version of the document and record the evidence that led to it. A change to the draft requires a new decision.
+## What happens after the customer hangs up?
 
-## Where it stands
+In a separate project with a remote banking centre, my colleagues and I worked on service tickets. What a customer asks about at the start of a call can be quite different from what they need by the end.
 
-In AuditAI, I built recovery and authorization checks around asynchronous work. In SolonAI, I contributed to the interfaces that carry asset quantities and quotes between tools. Both projects give me a way to test what happens when an agent repeats a step or receives incomplete data.
+We used a four-layer heterogeneous graph to connect the conversation to the bank’s business processes and predict the next activity. Accuracy in generating service tickets rose from about 75% to 80%. We published the details in [WWW Companion 2025](https://doi.org/10.1145/3701716.3715248).

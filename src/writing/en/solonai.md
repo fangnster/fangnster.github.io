@@ -4,21 +4,14 @@ slug: "solonai"
 group: "projects"
 art: "abacus"
 title: "SolonAI"
-status: "Contributor"
-summary: "Wallet data and quote handling for a multi-agent financial assistant on Solana."
-updated: "2026-12-15"
+status: "Team project"
+summary: "SolonAI is a personal finance assistant for Solana. It brings wallet holdings, swap quotes and the risks and rewards of different DeFi options into one place."
+updated: "2026-12-16"
 code: "https://github.com/fangnster/SolonAI"
-proof: "https://github.com/fangnster/SolonAI/commit/1ea3b85b1b465291664dcd73ddc37792060a5715"
 ---
 
-## The question
+If I stake or lend my tokens today, can I get them back when I need them next month? Where does the yield come from?
 
-SolonAI uses three agents. One compares staking and lending, another suggests options for a budget and time horizon, and a third flags risks such as unlimited token approvals. I focused on what happens when tools exchange data. Does the quantity in a quote match the amount in the wallet?
+SolonAI splits those questions among three agents. One explains how staking and lending work. Another compares options based on the amount, time horizon and appetite for risk. The third flags issues such as high-risk tokens and unlimited spending approvals.
 
-## My approach
-
-I contributed to DeFi data access and integration in the shared project. In my fork, I worked on retaining exact integer quantities and checking that the quote corresponds to the requested asset and amount.
-
-## Where it stands
-
-My public fork includes regression checks for precision and quote consistency. These checks exercise software behavior without requiring a live exchange.
+The [interface preview](https://github.com/fangnster/SolonAI/blob/main/README.en.md#interface-preview) uses sample data. Testing all three agents together online is still in progress.

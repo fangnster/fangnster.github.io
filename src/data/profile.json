@@ -5,7 +5,7 @@
   "handle": "fangnster",
   "email": "fangnster@gmail.com",
   "github": "https://github.com/fangnster",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "en": {
     "title": "Independent AI researcher",
     "themes": [
@@ -13,8 +13,8 @@
       "Recursive Self-Improvement",
       "Prediction Markets"
     ],
-    "intro": "I build AI agents and study how they learn from feedback, improve their own methods, and make decisions in prediction markets.",
-    "bio": "I’m Ning Fang, an independent AI researcher and engineer with over two decades in software, academic research, and financial technology. My work spans information retrieval, recommendation systems, financial risk, and the design of AI agents for banking.",
+    "intro": "I’ve built AI tools for bank credit reviewers. I now study how coding agents learn from mistakes and which signals traders can spot in prediction markets before the outcome is known.",
+    "bio": "I’m Ning Fang. I’ve spent more than twenty years building software and doing research. In search and recommendations, I tried to work out what someone wanted from a few words in a search box. Later, in banking, I had a whole conversation to work with and still had to figure out what the customer needed.",
     "skills": [
       "AI agent architecture",
       "Recursive self-improvement",
@@ -40,25 +40,25 @@
     ],
     "work": [
       {
-        "title": "Credit review in production",
-        "description": "I led the design of a credit review agent that drafts reports for bank reviewers. If it flags reliance on a small number of suppliers, reviewers can follow the supply-chain graph to the original documents and check the finding against lending policy."
+        "title": "Credit review in banking",
+        "description": "I led the design of a credit review agent that went into production at a bank. A reviewer can pick a supplier mentioned in a draft report, trace its relationship to the borrower through a knowledge graph and check the original documents against lending policy."
       },
       {
         "title": "Interbank funding negotiations",
-        "description": "From 2023 to 2025, I led the engineering team’s work with Fudan University and Zhejiang University on interbank funding. The system tracked how a counterparty’s intent changed across a conversation and proposed a response for a trader to review."
+        "description": "A counterparty can change the amount or the term of a loan several times in one conversation. From 2023 to 2025, I led the engineering team working with Fudan University and Zhejiang University on a system that tracked those changes and drafted replies for traders to review."
       },
       {
-        "title": "Portfolio risk and attribution",
-        "description": "I led development of a platform that brought real-time market data and portfolio attribution into one workflow. Analysts could examine how exposure to different risk factors contributed to changes in portfolio performance. In separate work on asset transfers, I used ensemble models and game theory to examine trade-offs between price, time to sale and expected return."
+        "title": "Portfolio risk and asset pricing",
+        "description": "When a portfolio gained value, analysts wanted to know which risk factors accounted for the gain. I led the development of a platform that let them examine performance attribution alongside live market data. In a separate study of asset transfers, I used ensemble models and game theory to explore how the asking price affects time to sale and expected return."
       },
       {
         "title": "Wealth management and chatbot evaluation",
-        "description": "I led a team building a financial assistant that tracked client goals and checked proposals against compliance rules. I used repeated questions, conversation length and transfers to human agents to assess whether the assistant resolved a request.",
+        "description": "When a customer asks the same question in different words, I wonder what went wrong with the first answer. I led the team that built a financial assistant to track client goals and check proposals against compliance rules. To see how well it answered questions, I looked at how often customers repeated themselves, how long conversations lasted and when staff had to step in.",
         "patent": "CN107862423B"
       },
       {
         "title": "Search and product recommendations",
-        "description": "I built tools to compare search results and rankings across algorithms. I also studied how clicks, conversions and product relevance could guide updates to recommendation lists.",
+        "description": "I built tools to compare search algorithms and see which results moved up the page or disappeared altogether. For product recommendations, I studied how clicks, purchases and relationships between products could guide the next ranking.",
         "patent": "CN105718467B"
       }
     ]
@@ -70,8 +70,8 @@
       "递归自我改进",
       "预测市场"
     ],
-    "intro": "我开发 AI 智能体，研究它们如何从反馈中学习、改进自身方法，以及如何在预测市场中做出决策。",
-    "bio": "我是方宁，独立人工智能研究者与工程师。过去二十余年，我从事软件工程、学术研究与金融科技工作，研究方向涵盖信息检索、推荐系统、金融风控和银行智能体架构。",
+    "intro": "我做过银行的信用评审智能体。最近我在研究编程智能体怎样从错误中学习，也在回放预测市场的交易，看看在结果揭晓之前能发现哪些信号。",
+    "bio": "我是方宁，做软件和研究有二十多年了。早年我做搜索和推荐，琢磨的是用户敲进几个字，最想看到哪条结果。后来做金融科技，我又花了不少时间研究怎么从一段对话里听懂客户要办什么业务。",
     "skills": [
       "智能体架构",
       "递归自我改进",
@@ -97,25 +97,25 @@
     ],
     "work": [
       {
-        "title": "信用评审智能体上线",
-        "description": "我主导设计的信用评审智能体已投入生产。比如，报告提示企业过度依赖少数供应商时，评审人员可以沿产业链知识图谱查回原始材料，再对照信贷政策复核。"
+        "title": "银行信用评审",
+        "description": "我主导设计的信用评审智能体已经在银行投入使用。评审人看到报告里提到的供应商，可以沿着产业链知识图谱查到企业之间的关系和原始材料，再对照信贷政策核实报告里的判断。"
       },
       {
-        "title": "银行间资金交易磋商",
-        "description": "2023 至 2025 年，我牵头技术团队与复旦大学、浙江大学合作，研究银行间资金交易。系统从多轮磋商中识别对方的资金需求如何变化，提出回应建议，交给交易员审核。"
+        "title": "银行间资金交易",
+        "description": "谈一笔资金交易，几轮下来，对方想借多少、用多久，都可能变。2023 至 2025 年，我带领工程团队与复旦大学、浙江大学合作，让系统跟踪磋商中这些变化，拟出答复，交给交易员决定怎么回。"
       },
       {
-        "title": "量化投研与风险分析",
-        "description": "我主导研发量化投研平台，把实时行情分析与组合业绩归因放在同一流程里。研究人员可以进一步拆解组合表现，判断不同风险因子分别贡献了多少。 在资产转让定价研究中，我还结合集成学习与博弈论，分析报价、成交时间与预期收益之间的关系。"
+        "title": "投资组合与资产定价",
+        "description": "一个组合今天涨了，哪些风险因子贡献最大？我带队做的投研平台把实时行情和业绩归因放在一起，方便研究员拆开来看。我还研究过资产转让时如何定价，用集成学习和博弈论分析报价会怎样影响成交时间和预期收益。"
       },
       {
         "title": "智能理财与对话评估",
-        "description": "我带领团队开发智能理财对话平台，跟踪客户意图并检查方案是否合规。为了判断机器人是否真正解决了问题，我把重复追问、对话轮数和转人工比例纳入评估。",
+        "description": "客户换个说法又把同一个问题问了一遍，往往是个值得留意的信号。我带队开发智能理财助手时，除了跟踪客户需求、检查方案是否合规，还把重复追问、对话轮数和转人工比例放在一起看，判断助手有没有帮上忙。",
         "patent": "CN107862423B"
       },
       {
         "title": "搜索与商品推荐",
-        "description": "我开发了检索算法评估工具，比较不同算法的结果和排序。在商品推荐中，我还结合点击、转化和商品关联度，研究如何根据用户反馈调整推荐列表。",
+        "description": "换一套检索算法，哪些结果往前排了，哪些干脆不见了？我做过一套工具，专门比较这些变化。做商品推荐时，我还会看用户点了什么、最后买了什么，结合商品之间的关联调整推荐顺序。",
         "patent": "CN105718467B"
       }
     ]

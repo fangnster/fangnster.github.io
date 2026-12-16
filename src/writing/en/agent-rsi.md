@@ -6,18 +6,14 @@ art: "paper-flight"
 title: "Recursive Self-Improvement"
 status: "Ongoing research"
 project: "AgentRSI"
-summary: "In AgentRSI, I test whether a coding agent can improve its own repair process and apply what it learns to new tasks."
-updated: "2026-12-15"
+summary: "Can a coding agent get better at fixing bugs in code it’s never seen? I built AgentRSI to find out what carries over from one repair to the next."
+updated: "2026-12-16"
 ---
 
-## The question
+A test fails. The agent reads the error, edits the patch and tries again. This time the test passes. What, if anything, has the agent learned?
 
-In AgentRSI, I study a second layer of learning. A coding agent can revise a proposed fix after a test fails. Can it also improve the procedure that decides what to try next?
+Suppose it found the bug by writing a small test that reproduced the failure. It could add that step to its usual repair routine. The part that interests me is one level up. Can it improve the way it decides which lessons to keep?
 
-## My approach
+In AgentRSI I give three setups the same budget. The first sticks to the original repair routine. The second can revise that routine using a method I fix in advance. The third can revise the method itself.
 
-I compare a fixed baseline, a fixed improvement procedure, and a procedure that can revise itself. Each gets the same budget. I separate the tasks used to develop a method from the tasks used to judge it.
-
-## Where it stands
-
-I built a code-repair evaluation framework that records how each version changes. The question still under study is whether improvements transfer to fresh tasks. A higher score on previously seen examples cannot settle that question.
+I’ve built the evaluation framework and can trace the changes from one version to the next. I keep a separate set of tasks out of development. Whether the third approach has an advantage on those unfamiliar tasks is still an open question.

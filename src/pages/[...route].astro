@@ -63,20 +63,20 @@ const descriptions = {
   home: name + ' · ' + data.intro,
   about: data.bio,
   research: t(
-    'I study how agents act, how they improve, and what we can learn from replaying decisions with the information available at the time.',
-    '我研究智能体如何行动、如何自我改进，以及用当时可见的信息回放决策能够学到什么。',
+    'I like to rewind to the moment someone had to decide. What could the reviewer, the coding agent or the trader see at that point?',
+    '我习惯把时间往回拨一点。先不看结果，回到评审人落笔、智能体改代码、交易员下单的那一刻，看看当时手里有哪些线索。',
   ),
   projects: t(
-    'Open-source projects I build or contribute to, covering recruiting and job search, audit reviews, financial agents and the distribution of agent skills.',
-    '我开发或参与的开源项目，涵盖招聘与求职、审计复核、金融智能体和智能体技能交付。',
+    'These are open-source projects I’ve worked on. If you’re new here, try the two sides of the same interview in ApplyMentor.',
+    '这里放了几个我做过的开源项目。可以先试试千里策，拿同一份经历，当一回招聘方，再当一回应聘者。',
   ),
   publications: t(
-    'I study how people and machines interpret context. My work spans the meaning of a paragraph, the quality of a chatbot’s answers and the signals behind a change in market sentiment.',
-    '我从研究人如何读懂一段文字出发，后来把对语境的研究延伸到两个问题。客服机器人听懂了用户的追问吗？市场情绪的变化来自政策、交易还是新闻？',
+    'For my PhD, I studied how the order of sentences affects our understanding of a passage. Years later, I found myself asking how much of a conversation a banking assistant needed to make sense of a customer’s last question.',
+    '读博时，我研究一段话里的句子换个顺序，会不会更难懂。后来做银行客服机器人，又碰到了语境问题。要听懂客户最后那句追问，得往前听几轮？',
   ),
   opportunities: t(
-    'I welcome conversations about engineering roles, AI research, and collaborations in financial technology. Choose a topic to start an email.',
-    '欢迎就技术岗位、AI 研究与金融科技合作来信。选择一个主题即可起草邮件。',
+    'If you have a role or a research project in mind, I’d love to hear what you’re working on and where you could use a hand. Pick a topic below to email me.',
+    '如果你在找人，或是手上有个想一起研究的问题，欢迎写信给我。选一个话题，简单说说你在做什么、希望我参与哪一部分就好。',
   ),
 };
 const heading =
@@ -267,11 +267,11 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
           </div>
           {path === 'research' && (
             <div class="prose">
-              <h2>{t('From language to decisions', '从语言理解到决策')}</h2>
+              <h2>{t('Why context still interests me', '我为什么一直对语境感兴趣')}</h2>
               <p>
                 {t(
-                  'My earlier work asked how a reader uses context to understand text. I now ask a related question about agents. Which information was available when the system made a choice, and how did it use it?',
-                  '我的早期研究关注读者怎样借助语境理解文本。今天，我用类似的问题研究智能体。它做出选择时能看到哪些信息？又是怎样使用这些信息的？',
+                  'For my doctoral research I kept the words in a passage and shuffled the sentences. The original order was among the easiest for the model to process. I still like that kind of experiment. In a market replay I can keep the trades fixed and change when the observer gets to see them.',
+                  '做博士论文时，我把一段话里的句子打乱，一个字也不改。试了许多种排法，作者原来的顺序恰好是模型最容易读懂的几种之一。现在研究预测市场，我也喜欢这样做实验。交易记录保持原样，让跟单的人晚一点看到这笔交易，结果会怎么样？',
                 )}
               </p>
               <a class="textlink" href={link('publications')}>
@@ -332,9 +332,7 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
                     <a class="textlink" href={current.proof}>
                       {current.slug === 'applymentor'
                         ? t('Project home', '项目主页')
-                        : current.slug === 'solonai'
-                          ? t('View contribution', '查看代码贡献')
-                          : t('View test run', '查看测试记录')}
+                        : t('View test run', '查看测试记录')}
                       <Icon name="ext" />
                     </a>
                   )}
@@ -465,11 +463,11 @@ const bingToken = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
       {path !== 'opportunities' && (
         <section class="end ruled">
           <div>
-            <h2>{t('Let’s work together', '一起合作')}</h2>
+            <h2>{t('Working together', '聊聊你的项目')}</h2>
             <p>
               {t(
-                'Open to AI engineering roles, technical consulting, and research collaborations.',
-                '欢迎就 AI 工程岗位、技术咨询和联合研究与我联系。',
+                'I’m open to AI engineering roles, technical consulting and joint research.',
+                '如果你在招 AI 工程师、找技术顾问，或是想一起做研究，欢迎给我写信。',
               )}
             </p>
           </div>
