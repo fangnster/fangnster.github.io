@@ -3,6 +3,8 @@ import papers from './publications.json';
 
 export { person, papers };
 export const site = 'https://fangnster.github.io';
+const agentBase = 'https://fang-research-profile.applymentor.workers.dev';
+export const agentFile = (slug) => agentBase + (slug ? '/projects/' + slug + '.json' : '/profile.json');
 export const languages = ['en', 'zh'];
 export const menus = {
   en: {

@@ -6,6 +6,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/site.css';
 import Icon from '../Icon.astro';
 import {
+  agentFile,
   articles,
   person,
   menus,
@@ -138,6 +139,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
       />
     ))}
     <link rel="alternate" type="application/json" title="Ning Fang" href="/profile.json" />
+    <link rel="alternate" type="application/json" title={current?.title || 'Agent profile'} href={agentFile(current?.slug)} />
     <script
       type="application/ld+json"
       set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')}
@@ -147,6 +149,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
         data-website-id={umamiId} data-domains="fangnster.github.io"
         data-do-not-track="true" data-exclude-search="true" data-exclude-hash="true"
         referrerpolicy="strict-origin"></script>
+      <script is:inline defer src="/ai-referrals.js"></script>
     )}
   </head>
   <body>
@@ -494,6 +497,11 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
       <a href={link('about')}>{nav.about}</a>
       <a href={person.github}>
         GitHub <Icon name="ext" size={14} />
+      </a>
+      <a href={agentFile(current?.slug)} rel="alternate" type="application/json"
+        title={t('Public data with aggregate request counts', '公开资料，按天汇总请求次数')}>
+        {current ? t('Project JSON', '项目 JSON') : t('Agent profile', 'Agent 资料')}
+        <Icon name="ext" size={14} />
       </a>
       <a href="/profile.json">
         {t('Profile JSON', '个人资料 JSON')} <Icon name="ext" size={14} />

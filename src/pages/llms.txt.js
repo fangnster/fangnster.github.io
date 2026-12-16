@@ -1,4 +1,4 @@
-import { articles, person, route, site } from '../data/site.js';
+import { agentFile, articles, person, route, site } from '../data/site.js';
 export function GET() {
   const sources = articles
     .filter((a) => a.lang === 'en')
@@ -11,6 +11,14 @@ export function GET() {
     '## Research and projects',
     '',
     ...sources,
+    '',
+    '## Structured data for assistants',
+    '',
+    '- [Professional profile](' + agentFile() + '): Public experience, education, research, patents, project index and contact information in English and Chinese.',
+    ...articles.filter((a) => a.lang === 'en').map((a) =>
+      '- [' + (a.project || a.title) + '](' + agentFile(a.slug) + '): Full project notes in English and Chinese, with original links.'),
+    '',
+    'These endpoints count requests by day, document, bot label and verification status. No raw addresses or user-agent strings are stored in the counts.',
     '',
     '## More information',
     '',

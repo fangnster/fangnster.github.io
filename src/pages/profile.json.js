@@ -1,4 +1,4 @@
-import { articles, languages, papers, person, route, site } from '../data/site.js';
+import { agentFile, articles, languages, papers, person, route, site } from '../data/site.js';
 
 export function GET() {
   const profiles = Object.fromEntries(
@@ -14,6 +14,7 @@ export function GET() {
             name: a.title,
             project: a.project,
             description: a.summary,
+            agentFile: agentFile(a.slug),
             status: a.status,
             url: site + route(lang, a.path),
             updated: a.updated,
@@ -31,6 +32,7 @@ export function GET() {
     github: person.github,
     email: person.email,
     updated: person.updated,
+    agentProfile: agentFile(),
     profiles,
     publications: papers,
   });

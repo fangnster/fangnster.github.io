@@ -1,0 +1,51 @@
+import { agents, feeds } from './providers.mjs';
+const labels = {profile:'个人资料', 'ai-agents':'AI 智能体', 'agent-rsi':'AgentRSI', polymarket:'Polymarket', applymentor:'千里策', solonai:'SolonAI', 'audit-ai':'AuditAI', skillseal:'SkillSeal'};
+const styles = `
+:root{font:16px/1.65 system-ui,sans-serif;color:#152f30;background:#faf9f5}
+body{margin:0 auto;padding:32px 5vw 60px;max-width:980px}
+header,nav,.metrics,.pair{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:2px solid #173c3f}header strong{font:24px Georgia,serif}
+a{color:#046258;text-underline-offset:5px}a[aria-current]{font-weight:bold;text-decoration-thickness:3px}
+h1{margin:32px 0 0;font-size:clamp(26px,4vw,40px)}h2{font-size:19px;margin:0 0 12px}
+p{margin:6px 0 18px;color:#526364;font-size:14px}
+.metrics{margin:25px 0 35px;gap:0;border-block:1px solid #b7c6bf}
+.metrics div{padding:20px 0;flex:1;min-width:112px;font-size:14px}
+.metrics b{display:block;font:40px Georgia;color:#08665d;font-variant-numeric:tabular-nums}
+.metrics div:nth-child(n+3) b{color:#6c6358}
+.pair{align-items:start;gap:36px;margin:30px 0}section{min-width:0;flex:1 1 345px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #d9dfd9;padding:8px 0;text-align:right}th{color:#697476;font-size:13px;font-weight:500}
+td:first-child,th:first-child{text-align:left}small{color:#647573;display:block}td:nth-child(2){color:#046258;font-weight:bold}
+aside{border-left:3px solid #bf7039;padding-left:14px}footer{border-top:1px solid #b7c6bf;margin-top:30px;padding-top:18px}
+@media(max-width:540px){.metrics div{flex:1 1 50%}body{padding-top:18px}}
+`;
+export async function dashboard(db,period,now=Date.now()) {
+  const days=['1','7','30','90'].includes(period)?Number(period):30;
+  const date=(back)=>new Date(now+8*3600000-back*86400000).toISOString().slice(0,10);
+  const {results:all}=await db.prepare('SELECT * FROM daily WHERE day BETWEEN ? AND ? ORDER BY day DESC').bind(date(days-1),date(0)).all();
+  const {results:cache}=await db.prepare('SELECT name,fetched FROM cache').all();
+  const current=cache.filter(x=>Object.hasOwn(feeds,x.name) && now-x.fetched < 7*86400000).length;
+  const sum=rows=>rows.reduce((n,r)=>n+r.hits,0);
+  const rows=all.filter(x=>x.confidence!=='test');
+  const counts=rs=>['verified','claimed','unknown'].map(c=>sum(rs.filter(r=>r.confidence===c)));
+  const [verified,claimed,unknown]=counts(rows);
+  const title=['已核验 AI 请求','仅声明身份','来源不明','全部资料请求'];
+  const table=(keys,field,heading,label,unknown=true)=>{
+    const entries=keys.map(k=>[label(k),...counts(rows.filter(r=>r[field]===k))]);
+    if(field!=='day') entries.sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
+    return '<table><thead><tr><th>'+heading+'</th><th>已核验</th><th>仅声明</th>'+(unknown?'<th>不明</th>':'')+'</tr></thead><tbody>'+
+      entries.map(([name,v,c,u])=>'<tr><td>'+name+'</td><td>'+v+'</td><td>'+c+'</td>'+(unknown?'<td>'+u+'</td>':'')+'</tr>').join('')+'</tbody></table>';
+  };
+  return `<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资料访问统计 · 方宁</title><style>${styles}</style>
+  <header><strong>Ning Fang / Research</strong><nav>${[1,7,30,90].map(d=>'<a href="?days='+d+'" '+(d===days?'aria-current="page"':'')+'>'+(d===1?'今天':d+' 天')+'</a>').join('')}</nav></header>
+  <main><h1>AI 资料访问统计</h1><p>${date(days-1)} 至 ${date(0)} · 北京时间 · 私人报表</p>
+  <div class="metrics">${[verified,claimed,unknown,sum(rows)].map((v,i)=>'<div>'+title[i]+'<b>'+v+'</b></div>').join('')}</div>
+  ${verified?'':'<aside>本期还没有核验通过的 AI 请求。直接读取 GitHub Pages 的访问不在这份报表内。</aside>'}
+  <div class="pair"><section><h2>哪些服务来过</h2>${table(Object.keys(agents),'agent','请求标识',k=>k+'<small>'+agents[k][1]+'</small>',false)}</section>
+  <section><h2>读了哪些资料</h2>${table(Object.keys(labels),'resource','资料',k=>labels[k])}<p>只记成功请求的文件。读取个人资料不会给每个项目分别计数。</p></section></div>
+  <h2>按日记录</h2>${table(Array.from({length:days},(_,i)=>date(i)).filter(d=>d===date(0)||rows.some(r=>r.day===d)),'day','日期',d=>d)}
+  <footer><strong>如何读这份报表</strong>
+  <p>已核验表示请求标识和厂商公布的网络地址范围相符。仅声明表示标识匹配但地址未获核验。普通浏览器、未标明身份的助手和其他流量都归入来源不明。计数不能代表人数、引用次数或招聘意向。</p>
+  <p>有效网段清单 ${current} / ${Object.keys(feeds).length} · 已排除 ${sum(all)-sum(rows)} 次测试。只保存日期、资料类别、服务标识、核验结果与次数。</p>
+  <a href="https://cloud.umami.is/analytics/us/websites/f6f8e790-92b0-41f5-8f1c-1f88ae2f6e3b">查看 Umami 网站来源和点击</a></footer></main></html>`;
+}

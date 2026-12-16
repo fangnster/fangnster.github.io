@@ -43,7 +43,8 @@ for (const url of urls) {
   }
   const scripts = [...html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs)];
   const tracker = scripts.find(([, attrs]) => attrs.includes('data-website-id'));
-  assert.equal(scripts.length, tracker ? 2 : 1, url);
+  assert.equal(scripts.length, tracker ? 3 : 1, url);
+  if (tracker) assert(scripts[2][1].includes('src="/ai-referrals.js"'), url);
   const id = tracker?.[1].match(/data-website-id="([^"]+)"/)?.[1] || '';
   trackerId ??= id;
   assert.equal(id, trackerId, url);
@@ -141,6 +142,12 @@ for (const url of urls) {
 assert.equal(titles.size, urls.size, 'Each page needs its own title');
 assert.equal(descriptions.size, urls.size, 'Each page needs its own description');
 const { en, zh } = profile.profiles;
+const source = JSON.parse(read('agent-source.json'));
+const agentOrigin = 'https://fang-research-profile.applymentor.workers.dev';
+assert.equal(profile.agentProfile, agentOrigin + '/profile.json');
+assert(read('llms.txt').includes(profile.agentProfile));
+assert.equal(Object.keys(source.details).length, en.projects.length);
+assert.doesNotMatch(JSON.stringify(source), /\/Users\/|REPORT_KEY|data-umami|<script|<!--|-----BEGIN .*PRIVATE KEY/i);
 for (const lang of ['en', 'zh']) {
   const sources = readdirSync('src/writing/' + lang).filter((file) => file.endsWith('.md'));
   assert(sources.length > 0);
@@ -154,6 +161,13 @@ for (const entry of en.projects) {
     assert.equal(entry[key], other[key], entry.url);
   for (const item of [entry, other]) {
     const html = built.get(item.url);
+    const slug = item.url.split('/').at(-2);
+    const detail = source.details[slug][item === entry ? 'en' : 'zh'];
+    assert.equal(detail.url, item.url);
+    assert.equal(detail.summary, item.description);
+    assert(detail.markdown.length > 60);
+    assert.equal(item.agentFile, agentOrigin + '/projects/' + slug + '.json');
+    assert(read('llms.txt').includes(item.agentFile) && html.includes(item.agentFile));
     assert(
       html?.includes('<article') && html.includes(item.updated) && html.includes(item.status),
       item.url,

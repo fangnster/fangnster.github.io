@@ -4,3 +4,8 @@ dist/
 .DS_Store
 .env*
 *.log
+
+.wrangler/
+.dev.vars*
+agent-stat/ranges.json
+agent-stat/seed.sql
