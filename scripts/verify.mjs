@@ -18,6 +18,11 @@ assert.match(robots, /User-agent: GPTBot\s+Disallow: \//i);
 assert.match(robots, /User-agent: \*\s+Allow: \//i);
 assert(robots.includes('Sitemap: ' + base + '/sitemap.xml'));
 assert(read('llms.txt').includes(base + '/profile.json'));
+const guide = read('llms.txt');
+const fullText = read('llms-full.txt');
+assert(guide.includes(base + '/llms-full.txt'));
+assert.doesNotMatch(fullText, /REPORT_KEY|data-umami|<script|<!--|\/Users\/|-----BEGIN .*PRIVATE KEY/);
+for (const paper of profile.publications) assert(fullText.includes(paper.url));
 const titles = new Set();
 const descriptions = new Set();
 const built = new Map();
@@ -75,6 +80,10 @@ for (const url of urls) {
     assert(html.includes('src="/art/ning-fang.webp"') && html.includes(zh ? 'alt="方宁"' : 'alt="Ning Fang"'), url);
   }
   assert.equal(page.url, url);
+  assert(html.includes('href="/llms.txt"'), url);
+  assert(read('sitemap.xml').includes('<loc>'+url+'</loc><lastmod>'+page.dateModified+'</lastmod>'));
+  assert.equal(graph[2]['@id'], page.isPartOf['@id']);
+  assert.equal(graph[2].publisher['@id'], person['@id']);
   assert.equal(page.inLanguage, lang);
   assert(
     page.description && page.name && html.includes('<title>') && html.includes('name="description"'),
@@ -165,6 +174,15 @@ for (const entry of en.projects) {
     const detail = source.details[slug][item === entry ? 'en' : 'zh'];
     assert.equal(detail.url, item.url);
     assert.equal(detail.summary, item.description);
+    assert.equal(detail.profile.id,profile.id);
+    assert.equal(detail.headline,item.headline);
+    assert(fullText.includes(item.headline) && fullText.includes(item.url) && guide.includes(item.url));
+    assert(html.includes(item.headline) && html.includes(item.abstract),item.url);
+    assert.deepEqual(detail.sources,item.sources);
+    for(const link of item.sources) {
+      assert(link.startsWith('https://') && fullText.includes(link),link);
+      assert(html.replaceAll('&amp;', '&').includes(link),link);
+    }
     assert(detail.markdown.length > 60);
     assert.equal(item.agentFile, agentOrigin + '/projects/' + slug + '.json');
     assert(read('llms.txt').includes(item.agentFile) && html.includes(item.agentFile));

@@ -24,10 +24,20 @@ export const menus = {
     opportunities: '联系我',
   },
 };
+const texts = import.meta.glob('../writing/*/*.md', { query: '?raw', import: 'default', eager: true });
+function publicNotes(file, entry) {
+  const markdown = texts[file].replace(/^---[\s\S]*?\n---\s*/, '')
+    .replace(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g, '[$2]($1)')
+    .replaceAll('&amp;', '&').trim();
+  const links = [...markdown.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(m => m[1]);
+  const sources = [...new Set([entry.code, entry.proof, ...links].filter(Boolean))];
+  return { markdown, sources };
+}
 const writing = import.meta.glob('../writing/*/*.md', { eager: true });
 export const articles = Object.entries(writing)
   .map(([file, doc]) => ({
     ...doc.frontmatter,
+    ...publicNotes(file, doc.frontmatter),
     lang: file.split('/').at(-2),
     path: doc.frontmatter.group + '/' + doc.frontmatter.slug,
     Content: doc.Content,
@@ -47,6 +57,13 @@ export const routes = [
   'opportunities',
   ...articles.filter((a) => a.lang === 'en').map((a) => a.path),
 ];
+
+export function lastModified(lang, path) {
+  const dates = articles.filter(a => a.lang === lang && (!path || a.group === path || a.path === path))
+    .map(a => a.updated);
+  if (!path || !dates.length) dates.push(person.updated);
+  return dates.sort().at(-1);
+}
 
 export function invitation(lang, topic = '') {
   const zh = lang === 'zh';
@@ -80,6 +97,12 @@ export function structuredData(lang, path, title, description, article) {
     sameAs: [person.github],
     email: person.email,
     jobTitle: data.title,
+    description: data.intro,
+    identifier: person.handle,
+    subjectOf: articles.filter(a => a.lang === lang).map(a => ({
+      '@type': 'WebPage', '@id': site + route(lang, a.path) + '#page',
+      name: a.headline, url: site + route(lang, a.path),
+    })),
     knowsAbout: data.skills,
     alumniOf: person.education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e[2] })),
   };
@@ -97,15 +120,24 @@ export function structuredData(lang, path, title, description, article) {
     name: title,
     description,
     inLanguage: lang === 'zh' ? 'zh-Hans' : 'en',
-    dateModified: article?.updated || person.updated,
+    dateModified: lastModified(lang, path),
+    isPartOf: { '@id': site + '/#website' },
     about: author,
   };
   if (!path || path === 'about') page.mainEntity = author;
   if (article) {
+    page.relatedLink = [agentFile(article.slug), ...article.sources];
     page.mainEntity = {
       '@type': article.code ? 'SoftwareSourceCode' : 'Article',
-      name: article.title,
-      description,
+      '@id': url + '#work',
+      name: article.project || article.title,
+      headline: article.headline,
+      inLanguage: page.inLanguage,
+      mainEntityOfPage: { '@id': page['@id'] },
+      image: site + '/art/' + article.art + '.webp',
+      abstract: article.abstract,
+      creativeWorkStatus: article.status,
+      description: article.summary,
       url,
       dateModified: article.updated,
       ...(article.project ? { keywords: [article.project, article.title] } : {}),
@@ -133,10 +165,12 @@ export function structuredData(lang, path, title, description, article) {
         .map((a, i) => ({
           '@type': 'ListItem',
           position: i + 1,
-          name: a.title,
+          name: a.headline,
           url: site + route(lang, a.path),
         })),
     };
   }
-  return { '@context': 'https://schema.org', '@graph': [profile, page] };
+  const website = { '@type':'WebSite', '@id':site + '/#website', name:'Ning Fang, PhD',
+    alternateName:'方宁博士', url:site + '/', inLanguage:['en','zh-Hans'], publisher:author };
+  return { '@context': 'https://schema.org', '@graph': [profile, page, website] };
 }

@@ -12,6 +12,9 @@ export function GET() {
           .filter((a) => a.lang === lang)
           .map((a) => ({
             name: a.title,
+            headline: a.headline,
+            abstract: a.abstract,
+            sources: a.sources,
             project: a.project,
             description: a.summary,
             agentFile: agentFile(a.slug),
@@ -32,6 +35,11 @@ export function GET() {
     github: person.github,
     email: person.email,
     updated: person.updated,
+    url: site + '/',
+    id: site + '/#ning-fang',
+    education: person.education,
+    researchPosts: person.researchPosts,
+    readingGuide: site + '/llms.txt',
     agentProfile: agentFile(),
     profiles,
     publications: papers,

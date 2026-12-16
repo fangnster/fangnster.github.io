@@ -41,7 +41,15 @@ test('each successful request counts once, no headers or query strings persist, 
     await Promise.all(work);
     return r;
   }
-  assert.equal((await request('/stats/')).status,401);
+  const privatePage = await request('/stats/');
+  assert.equal(privatePage.status,401);
+  assert.equal(privatePage.headers.get('X-Robots-Tag'),'noindex');
+  for (const path of ['/profile.json','/projects/applymentor.json']) {
+    const head = await request(path,'HEAD');
+    assert.equal(head.headers.get('X-Robots-Tag'),'index, follow');
+    assert.match(head.headers.get('Link'), /rel="canonical"/);
+    assert.equal((await request(path+'?preview=1')).headers.get('X-Robots-Tag'),'noindex');
+  }
   assert.equal((await request('/projects/bogus.json')).status,404);
   assert.equal((await request('/profile.json','HEAD')).status,200);
   assert.equal((await request('/profile.json','POST')).status,405);

@@ -58,7 +58,8 @@ async function handle(request,env,ctx) {
   }
   return reply(request.method==='HEAD'?null:JSON.stringify(output),200,{
     'Content-Type':'application/json; charset=utf-8', 'Access-Control-Allow-Origin':'*',
-    Link:'<'+(slug ? output.en.url : site+'/profile.json')+'>; rel="canonical"',
+    'X-Robots-Tag': url.search ? 'noindex' : 'index, follow',
+    Link:'<'+(slug ? output.en.url : site+'/')+'>; rel="canonical"',
   });
 }
 export default {

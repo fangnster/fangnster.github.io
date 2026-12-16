@@ -366,6 +366,14 @@ footer a {
   max-width: 1000px;
   line-height: 1.06;
 }
+.pageintro h1.topic {
+  font-size: clamp(2.15rem, 4.4vw, 3.9rem);
+  line-height: 1.14;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.pageintro .meta { flex-wrap: wrap; }
+.pageintro .meta a { color: var(--blue); }
 .pageintro p {
   max-width: 790px;
   font-size: 21px;

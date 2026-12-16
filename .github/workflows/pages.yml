@@ -14,6 +14,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      urls: ${{ steps.index.outputs.urls }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -29,6 +31,13 @@ jobs:
           PUBLIC_BING_SITE_VERIFICATION: ${{ vars.PUBLIC_BING_SITE_VERIFICATION }}
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
       - run: npm run check
+      - run: node --test agent-stat/test.mjs
+      - name: Prepare IndexNow verification and compare page content
+        id: index
+        continue-on-error: true
+        run: node scripts/indexnow.mjs prepare
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
@@ -45,3 +54,22 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  notify:
+    needs: [build, deploy]
+    if: needs.build.outputs.urls != '' && needs.build.outputs.urls != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - name: Notify IndexNow of updated pages
+        run: node scripts/indexnow.mjs notify
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          CHANGED_URLS: ${{ needs.build.outputs.urls }}

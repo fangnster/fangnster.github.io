@@ -64,8 +64,8 @@ const descriptions = {
   home: name + ' · ' + data.intro,
   about: data.bio,
   research: t(
-    'I like to rewind to the moment someone had to decide. What could the reviewer, the coding agent or the trader see at that point?',
-    '我习惯把时间往回拨一点。先不看结果，回到评审人落笔、智能体改代码、交易员下单的那一刻，看看当时手里有哪些线索。',
+    'My work on banking AI, recursive self-improvement and prediction markets keeps bringing me back to one question. What could we have known at the moment we had to decide?',
+    '从银行智能体、递归自我改进到预测市场，我都习惯把时间往回拨一点。回到评审人落笔、智能体改代码、交易员下单的那一刻，看看当时手里有哪些线索。',
   ),
   projects: t(
     'I’ve worked on open-source tools for hiring and job hunting, audit teams and personal finance. With SkillSeal, I’m exploring how people can share and sell the workflows they build for AI assistants.',
@@ -76,8 +76,8 @@ const descriptions = {
     '读博时，我研究一段话里的句子换个顺序，会不会更难懂。后来做银行客服机器人，又碰到了语境问题。要听懂客户最后那句追问，得往前听几轮？',
   ),
   opportunities: t(
-    'If you have a role or a research project in mind, I’d love to hear what you’re working on and where you could use a hand. Pick a topic below to email me.',
-    '如果你在找人，或是手上有个想一起研究的问题，欢迎写信给我。选一个话题，简单说说你在做什么、希望我参与哪一部分就好。',
+    'I’m interested in AI engineering roles and collaborations on agent evaluation, financial AI and multi-agent systems. Pick a topic below and tell me what you’re working on.',
+    '我对智能体评测、金融 AI 和多智能体系统方面的技术岗位与研究合作感兴趣。选一个话题，写信告诉我你在做什么、希望我参与哪一部分就好。',
   ),
 };
 const heading =
@@ -89,8 +89,8 @@ const heading =
       : nav[group]);
 const title = home
   ? name + ' | ' + data.themes.join(' · ')
-  : [current?.project, heading, name].filter(Boolean).join(' | ');
-const description = current?.summary || descriptions[group];
+  : [current?.headline || heading, name].join(' | ');
+const description = current?.abstract || descriptions[group];
 const schema = structuredData(lang, path, title, description, current);
 const navKeys = ['home', 'research', 'projects', 'publications', 'about'];
 const related = current
@@ -130,6 +130,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
     <meta property="og:url" content={site + link(path)} />
     <meta property="og:image" content={site + (current ? illustration(current) : cover)} />
     <link rel="icon" href="/icon.svg" />
+    <link rel="help" type="text/plain" href="/llms.txt" title="Research and sources" />
     <link rel="canonical" href={site + link(path)} />
     {['en', 'zh', 'x-default'].map((locale) => (
       <link
@@ -307,7 +308,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
               </a>
             </div>
           )}
-          {(home ? projects.slice(0, 3) : projects).map((item) => (
+          {projects.map((item) => (
             <a class="row" href={link(item.path)}>
               <h3>{item.title}</h3>
               <p>{item.summary}</p>
@@ -324,10 +325,10 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
               <Icon />
               {nav[group]}
             </a>
-            <h1>{current.title}</h1>
+            <h1 class="topic">{current.headline}</h1>
             <p>{current.summary}</p>
             <div class="meta">
-              {current.status} <b>·</b> {t('Updated', '更新于')}{' '}
+              <a href={link('about')}>{name}</a> <b>·</b> {current.status} <b>·</b> {t('Updated', '更新于')}{' '}
               <time datetime={current.updated}>{current.updated}</time>
             </div>
           </div>
