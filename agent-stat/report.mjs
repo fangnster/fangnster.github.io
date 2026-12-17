@@ -1,5 +1,8 @@
-import { agents, feeds } from './providers.mjs';
-const labels = {profile:'个人资料', 'ai-agents':'AI 智能体', 'agent-rsi':'AgentRSI', polymarket:'Polymarket', applymentor:'千里策', solonai:'SolonAI', 'audit-ai':'AuditAI', skillseal:'SkillSeal'};
+import { agents, feeds, maxAge } from './providers.mjs';
+const labels = {profile:'个人资料', 'ai-agents':'AI 智能体', 'agent-rsi':'AgentRSI', polymarket:'Polymarket', applymentor:'千里策', solonai:'SolonAI', 'audit-ai':'AuditAI', skillseal:'SkillSeal',
+  'agent-rsi-transfer':'AgentRSI · 迁移实验', 'agent-rsi-feedback-budget':'AgentRSI · 反馈预算',
+  'polymarket-event-overlap':'Polymarket · 事件重合', 'testing-agent-learning':'智能体学习评测',
+  'replaying-a-trade':'交易回放', 'credit-review-evidence':'信贷复核证据'};
 const styles = `
 :root{font:16px/1.65 system-ui,sans-serif;color:#152f30;background:#faf9f5}
 body{margin:0 auto;padding:32px 5vw 60px;max-width:980px}
@@ -24,23 +27,31 @@ export async function dashboard(db,period,now=Date.now()) {
   const date=(back)=>new Date(now+8*3600000-back*86400000).toISOString().slice(0,10);
   const {results:all}=await db.prepare('SELECT * FROM daily WHERE day BETWEEN ? AND ? ORDER BY day DESC').bind(date(days-1),date(0)).all();
   const {results:cache}=await db.prepare('SELECT name,fetched FROM cache').all();
-  const current=cache.filter(x=>Object.hasOwn(feeds,x.name) && now-x.fetched < 7*86400000).length;
+  const current=cache.filter(x=>Object.hasOwn(feeds,x.name) && now>=x.fetched && now-x.fetched < maxAge(x.name)).length;
   const sum=rows=>rows.reduce((n,r)=>n+r.hits,0);
   const rows=all.filter(x=>x.confidence!=='test');
   const counts=rs=>['verified','claimed','unknown'].map(c=>sum(rs.filter(r=>r.confidence===c)));
   const [verified,claimed,unknown]=counts(rows);
-  const title=['已核验 AI 请求','仅声明身份','来源不明','全部资料请求'];
-  const table=(keys,field,heading,label,unknown=true)=>{
-    const entries=keys.map(k=>[label(k),...counts(rows.filter(r=>r[field]===k))]);
+  const categories=[...new Set(Object.values(agents).map(([,category])=>category))];
+  const grouped=rows.map(r=>({...r,category:agents[r.agent]?.[1]}));
+  const title=['已核验请求','仅声明身份','来源不明','全部资料请求'];
+  const table=(keys,field,heading,label,unknown=true,source=rows)=>{
+    const entries=keys.map(k=>[label(k),...counts(source.filter(r=>r[field]===k))]);
     if(field!=='day') entries.sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
     return '<table><thead><tr><th>'+heading+'</th><th>已核验</th><th>仅声明</th>'+(unknown?'<th>不明</th>':'')+'</tr></thead><tbody>'+
       entries.map(([name,v,c,u])=>'<tr><td>'+name+'</td><td>'+v+'</td><td>'+c+'</td>'+(unknown?'<td>'+u+'</td>':'')+'</tr>').join('')+'</tbody></table>';
   };
   return `<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资料访问统计 · 方宁</title><style>${styles}</style>
   <header><strong>Ning Fang / Research</strong><nav>${[1,7,30,90].map(d=>'<a href="?days='+d+'" '+(d===days?'aria-current="page"':'')+'>'+(d===1?'今天':d+' 天')+'</a>').join('')}</nav></header>
-  <main><h1>AI 资料访问统计</h1><p>${date(days-1)} 至 ${date(0)} · 北京时间 · 私人报表</p>
+  <main><h1>搜索爬虫与 AI 访问</h1><p>${date(days-1)} 至 ${date(0)} · 北京时间 · 私人报表</p>
   <div class="metrics">${[verified,claimed,unknown,sum(rows)].map((v,i)=>'<div>'+title[i]+'<b>'+v+'</b></div>').join('')}</div>
-  ${verified?'':'<aside>本期还没有核验通过的 AI 请求。直接读取 GitHub Pages 的访问不在这份报表内。</aside>'}
+  <aside>这里只统计资料接口的请求。直接访问 GitHub Pages 的网页浏览请看 <a href="https://cloud.umami.is/analytics/us/websites/f6f8e790-92b0-41f5-8f1c-1f88ae2f6e3b/events?date=7day">Umami 互动记录</a>。两边无法逐人对应。</aside>
+  <div class="pair"><section><h2>按请求用途</h2>${table(categories,'category','类别',k=>k,false,grouped)}
+  <p>用途根据请求标识推断。Googlebot 和 bingbot 从 2026 年 12 月 17 日起单列，历史未知记录保留原分类。</p></section>
+  <section><h2>如何看网页浏览</h2>
+  <p><b>engaged-page</b>　页面在前台累计可见至少 10 秒，且有点击、触摸、滚轮或键盘操作。每页最多一次，不能证明操作者是真人。</p>
+  <p><b>automation-signal</b>　浏览器显示自动化迹象或声明爬虫身份，未经网段核验。</p>
+  <p><b>ai-referral</b>　来源链接指向 AI 服务或带有对应推广标记。没有信号时，身份仍然未知。</p></section></div>
   <div class="pair"><section><h2>哪些服务来过</h2>${table(Object.keys(agents),'agent','请求标识',k=>k+'<small>'+agents[k][1]+'</small>',false)}</section>
   <section><h2>读了哪些资料</h2>${table(Object.keys(labels),'resource','资料',k=>labels[k])}<p>只记成功请求的文件。读取个人资料不会给每个项目分别计数。</p></section></div>
   <h2>按日记录</h2>${table(Array.from({length:days},(_,i)=>date(i)).filter(d=>d===date(0)||rows.some(r=>r.day===d)),'day','日期',d=>d)}

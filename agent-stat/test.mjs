@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { identify, networkList } from './identify.mjs';
-import { agents } from './providers.mjs';
+import { agents, prefixesFor } from './providers.mjs';
 import app from './worker.mjs';
 
 const sql = new DatabaseSync(':memory:');
@@ -63,7 +63,7 @@ test('each successful request counts once, no headers or query strings persist, 
   assert.doesNotMatch(JSON.stringify(rows),/192\.0\.2\.17|Mozilla|private/);
   const report=await request('/stats/?days=7','GET',true);
   assert.equal(report.status,200);
-  assert.match(await report.text(),/已核验 AI 请求<b>2<\/b>/);
+  assert.match(await report.text(),/已核验请求<b>2<\/b>/);
 });
 
 test('referral tracking emits a fixed label only and ignores internal, unknown and DNT visits',async()=>{
@@ -80,4 +80,65 @@ test('referral tracking emits a fixed label only and ignores internal, unknown a
   visit('https://claude.ai.example.com');
   visit('https://www.perplexity.ai/', '', '1');
   assert.deepEqual(events,[['ai-referral','Claude'],['ai-referral','ChatGPT']]);
+});
+
+test('reports search engines separately and ignores unmatched and expired browser networks',async()=>{
+  const {dashboard}=await import('./report.mjs');
+  const day=new Date(now+28800000).toISOString().slice(0,10);
+  const add=sql.prepare('INSERT INTO daily VALUES(?,?,?,?,?)');
+  add.run(day,'profile','Googlebot','verified',7);
+  add.run(day,'profile','bingbot','claimed',3);
+  add.run(day,'profile','Googlebot','test',15);
+  const doc=await dashboard(env.DB,'7',now);
+  assert.match(doc,/搜索引擎<\/td><td>7<\/td><td>3</);
+  assert.match(doc,/AI 代查<\/td><td>2<\/td><td>0</);
+  assert.match(doc,/已核验请求<b>9</);
+  assert.match(doc,/已排除 16 次测试/);
+  assert.deepEqual(await identify(headers('Claude-Agent','192.0.2.20'),env.DB,now+3600001),['Claude-Agent','claimed']);
+  assert.deepEqual(prefixesFor('browser',`
+expires_after=3600
+[[prefix_sets]]
+name="only"
+exclusive=true
+ipv4_prefixes=["192.0.2.7"]
+ipv6_prefixes=[]
+[[prefix_sets]]
+name="other"
+exclusive=true
+ipv4_prefixes=["198.51.100.7"]
+ipv6_prefixes=[]
+[[services]]
+name="Claude-Agent"
+prefix_sets=["only"]
+`),['192.0.2.7/32']);
+});
+
+test('visible time and trusted input are required, automation and opt-out remain separate',async()=>{
+  const {runInNewContext}=await import('node:vm');
+  const js=readFileSync(new URL('../public/ai-referrals.js',import.meta.url),'utf8');
+  function page(userAgent='Chrome',off=false,webdriver=false){
+    const events=[], handlers={};
+    let t=0, due, cb;
+    const document={referrer:'',visibilityState:'visible',addEventListener:(k,f)=>handlers[k]=f,removeEventListener:k=>delete handlers[k]};
+    runInNewContext(js,{document,navigator:{userAgent,webdriver},location:{hostname:'example.org',search:''},URL,URLSearchParams,
+      performance:{now:()=>t},setTimeout:(f,ms)=>{due=t+ms;cb=f},clearTimeout:()=>{due=undefined},
+      window:{localStorage:{getItem:()=>off?'1':null},umami:{track:(name,data)=>events.push([name,data?.group])}}});
+    return {events,input:(isTrusted=true)=>handlers.wheel?.({isTrusted}),advance:n=>{t+=n;if(t>=due){due=undefined;cb()}},
+      show:v=>{document.visibilityState=v?'visible':'hidden';handlers.visibilitychange?.()}};
+  }
+  const p=page();
+  p.advance(4000);p.show(false);p.advance(70000);p.show(true);p.input();p.advance(5999);
+  assert.deepEqual(p.events,[]);
+  p.advance(1);p.input();p.advance(20000);
+  assert.deepEqual(p.events,[['engaged-page',undefined]]);
+  const idle=page();idle.advance(20000);idle.input(false);assert.deepEqual(idle.events,[]);
+  idle.input();assert.equal(idle.events.length,1);
+  for(const [ua,type] of [['Googlebot','search'],['Claude-Agent','assistant'],['OAI-SearchBot','ai-search'],['ClaudeBot','model'],['HeadlessChrome','automation']]){
+    const b=page(ua);b.input();b.advance(12000);
+    assert.deepEqual(b.events,[['automation-signal',type]]);
+  }
+  assert.deepEqual(page('Chrome',false,true).events,[['automation-signal','automation']]);
+  for(const ua of ['Chrome','Claude-Agent']){
+    const off=page(ua,true);off.input();off.advance(15000);assert.deepEqual(off.events,[]);
+  }
 });
