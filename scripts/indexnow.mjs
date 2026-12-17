@@ -44,11 +44,11 @@ async function notify() {
   if (!urlList.length) return;
   if (!urlList.every(isPage)) throw Error('Invalid URL in submission');
   const keyLocation = base + '/' + key + '.txt';
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 12; i++) {
     const proof = await fetch(keyLocation, options());
     if (proof.ok && (await proof.text()).trim() === key) break;
-    if (i === 4) throw Error('Waiting for the public validation file');
-    await wait(4000);
+    if (i === 11) throw Error('Waiting for the public validation file');
+    await wait(10000);
   }
   const response = await fetch('https://api.indexnow.org/indexnow', {
     ...options(), method:'POST', headers:{'Content-Type':'application/json; charset=utf-8'},

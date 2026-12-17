@@ -1,6 +1,6 @@
 # Public profile and private request counts
 
-The Pages site still serves its original profile, HTML and llms.txt without a Worker dependency. The additional workers.dev links expose a bilingual profile and project files. Only successful GETs to these endpoints are counted. Requests to the Pages site, including the public sync source, are outside this dataset. A browser referral in Umami is a separate signal. Do not sum these counts to infer people, training use, hiring interest or citations.
+The Cloudflare Pages site serves the main website. The GitHub copy retains readable content and checks reachability before redirecting. The additional workers.dev links expose a bilingual profile and project files. Successful JSON endpoint requests and canonical HTML page GETs are recorded separately. The page counters use a page: prefix. The sync source and static assets are not counted. A browser referral in Umami is a separate signal. Do not sum these counts to infer people, training use, hiring interest or citations.
 
 ## Maintenance
 
@@ -16,5 +16,5 @@ The Pages site still serves its original profile, HTML and llms.txt without a Wo
 
 - In Umami Events, look at visitors with `engaged-page` and examine their sessions for navigation and contact clicks. One event per page after 10 cumulative seconds visible and one trusted pointer, wheel or keyboard event. It can include automation. A visitor without the event might still be human.
 - `automation-signal` is a browser clue only. The property `group` is search, assistant, ai-search, model or automation. No raw user agent or input goes into the event. Some crawlers never execute JS or are filtered by Umami. Allowlisted AI referral sources remain separate.
-- The private Worker report groups JSON requests by declared purpose. Only names with a current matching official network count as verified. Direct GitHub Pages GETs never reach this Worker. These are independent datasets with no common ID. Do not subtract one from the other.
+- The private Worker report groups HTML and JSON requests by declared purpose. Only names with a current matching official network count as verified. Direct GitHub Pages GETs never reach this Worker. These are independent datasets with no common ID. Do not subtract one from the other.
 - Historic unclassified records cannot be backfilled. Do not infer a person or crawler from location, screen size or timing.

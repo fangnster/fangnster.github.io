@@ -27,6 +27,7 @@ export async function overlay(path, snapshot, read=readRelease) {
   if (!/^\/[a-z0-9A-Z_./-]*$/.test(path) || path.split('/').includes('..') || path.includes('//')) return;
   const remote = await (await read('/release.json',60)).json();
   if (!remote['/'] || !remote['/sitemap.xml']) return;
+  if (snapshot.builtAt && !(remote.builtAt>snapshot.builtAt)) return;
   if (!Object.hasOwn(remote,path)) {
     if (Object.hasOwn(snapshot,path) && isHtml(path)) return new Response('Not found',{status:404});
     return;

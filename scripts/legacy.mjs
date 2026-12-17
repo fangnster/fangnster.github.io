@@ -4,10 +4,10 @@ import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 const base='https://fangnster.pages.dev';
 const dir='dist';
-const manifest={};
+const manifest={builtAt:Date.now()};
 for(const file of readdirSync(dir,{recursive:true,withFileTypes:true})){
   if(!file.isFile()) continue;
-  const name=file.parentPath+'/'+file.name;
+  const name=file.parentPath.replace(/\/$/,'')+'/'+file.name;
   const path=name.replace(/^dist/,'').replace(/\/index\.html$/,'/');
   assert(!path.includes('_worker.js') && !path.includes('release.json'));
   manifest[path]=createHash('sha256').update(readFileSync(name)).digest('hex');

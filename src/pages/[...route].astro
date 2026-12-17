@@ -132,6 +132,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
     <title>{title}</title>
     <meta name="description" content={description} />
     {path !== 'publications' && <meta name="author" content={person.name} />}
+    {home && <meta name="google-site-verification" content="XPUQfIUtGlqHjk2U6ESZXkI_bebjpBi0TVD7xpXwy7I" />}
     {home && googleToken && <meta name="google-site-verification" content={googleToken} />}
     {home && bingToken && <meta name="msvalidate.01" content={bingToken} />}
     <meta property="og:title" content={title} />
