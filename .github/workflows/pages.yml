@@ -32,12 +32,17 @@ jobs:
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
       - run: npm run check
       - run: node --test agent-stat/test.mjs
+      - name: Verify the Cloudflare destination before enabling redirects
+        run: node scripts/check-live.mjs
       - name: Prepare IndexNow verification and compare page content
         id: index
         continue-on-error: true
         run: node scripts/indexnow.mjs prepare
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+      - name: Package legacy redirects and publish the file checksums
+        run: node scripts/legacy.mjs
+      - run: node --test edge/site.test.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

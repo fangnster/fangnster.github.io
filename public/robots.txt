@@ -4,4 +4,4 @@ Disallow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://fangnster.github.io/sitemap.xml
+Sitemap: https://fangnster.pages.dev/sitemap.xml

@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const read = (path) => readFileSync('dist/' + path, 'utf8');
 const profile = JSON.parse(read('profile.json'));
-const base = 'https://fangnster.github.io';
+const base = 'https://fangnster.pages.dev';
 const sitemap = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 const urls = new Set(sitemap);
 assert.equal(urls.size, sitemap.length, 'Duplicate URL in sitemap');
@@ -60,7 +60,7 @@ for (const url of urls) {
   assert.equal(id, trackerId, url);
   if (tracker) {
     assert(id && tracker[2] === '', url);
-    for (const attr of ['src="https://cloud.umami.is/script.js"', 'data-domains="fangnster.github.io"',
+    for (const attr of ['src="https://cloud.umami.is/script.js"', 'data-domains="fangnster.pages.dev"',
       'data-do-not-track="true"', 'data-exclude-search="true"', 'data-exclude-hash="true"']) {
       assert(tracker[1].includes(attr), url + ' ' + attr);
     }

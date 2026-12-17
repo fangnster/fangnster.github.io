@@ -12,7 +12,8 @@ export function feed(lang, json) {
   const items = notesFor(lang).map(a => {
     const url = site + route(lang, a.path);
     return {
-      id: url, url, title: a.headline, summary: a.abstract, content_text: a.markdown,
+      // Keep stable IDs so feed readers do not re-announce existing articles on migration.
+      id: 'https://fangnster.github.io' + route(lang, a.path), url, title: a.headline, summary: a.abstract, content_text: a.markdown,
       date_published: new Date(a.published).toISOString(), date_modified: new Date(a.updated).toISOString(),
     };
   });
@@ -21,7 +22,7 @@ export function feed(lang, json) {
     home_page_url: home, feed_url: feedUrl, authors: [{name:'Ning Fang',url:site + route(lang)}], items,
   });
   const xml = items.map(i => `<item><title>${escapeXML(i.title)}</title>
-    <link>${i.url}</link><guid isPermaLink="true">${i.id}</guid>
+    <link>${i.url}</link><guid isPermaLink="false">${i.id}</guid>
     <description>${escapeXML(i.summary)}</description>
     <pubDate>${new Date(i.date_published).toUTCString()}</pubDate></item>`).join('\n');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>

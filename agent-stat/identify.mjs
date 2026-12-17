@@ -46,7 +46,7 @@ export async function identify(headers, db, now = Date.now()) {
 export async function sync(db, force = false) {
   const now = Date.now();
   const result = {};
-  const urls = { profile:'https://fangnster.github.io/agent-source.json', ...feeds };
+  const urls = { profile:'https://fangnster.pages.dev/agent-source.json', ...feeds };
   for (const [name, url] of Object.entries(urls)) {
     try {
       const row = await db.prepare('SELECT fetched FROM cache WHERE name=?').bind(name).first();

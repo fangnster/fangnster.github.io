@@ -18,7 +18,7 @@ p{margin:6px 0 18px;color:#526364;font-size:14px}
 .pair{align-items:start;gap:36px;margin:30px 0}section{min-width:0;flex:1 1 345px}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{border-bottom:1px solid #d9dfd9;padding:8px 0;text-align:right}th{color:#697476;font-size:13px;font-weight:500}
-td:first-child,th:first-child{text-align:left}small{color:#647573;display:block}td:nth-child(2){color:#046258;font-weight:bold}
+td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}small{color:#647573;display:block}td:nth-child(2){color:#046258;font-weight:bold}
 aside{border-left:3px solid #bf7039;padding-left:14px}footer{border-top:1px solid #b7c6bf;margin-top:30px;padding-top:18px}
 @media(max-width:540px){.metrics div{flex:1 1 50%}body{padding-top:18px}}
 `;
@@ -30,11 +30,14 @@ export async function dashboard(db,period,now=Date.now()) {
   const current=cache.filter(x=>Object.hasOwn(feeds,x.name) && now>=x.fetched && now-x.fetched < maxAge(x.name)).length;
   const sum=rows=>rows.reduce((n,r)=>n+r.hits,0);
   const rows=all.filter(x=>x.confidence!=='test');
+  const html=rows.filter(r=>r.resource.startsWith('page:'));
+  const files=rows.filter(r=>!r.resource.startsWith('page:'));
+  const pages=[...new Set(html.map(r=>r.resource))].filter(k=>/^page:\/(?:[a-z0-9-]+\/)*$/.test(k));
   const counts=rs=>['verified','claimed','unknown'].map(c=>sum(rs.filter(r=>r.confidence===c)));
   const [verified,claimed,unknown]=counts(rows);
   const categories=[...new Set(Object.values(agents).map(([,category])=>category))];
   const grouped=rows.map(r=>({...r,category:agents[r.agent]?.[1]}));
-  const title=['已核验请求','仅声明身份','来源不明','全部资料请求'];
+  const title=['已核验请求','仅声明身份','来源不明','全部请求'];
   const table=(keys,field,heading,label,unknown=true,source=rows)=>{
     const entries=keys.map(k=>[label(k),...counts(source.filter(r=>r[field]===k))]);
     if(field!=='day') entries.sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
@@ -45,13 +48,18 @@ export async function dashboard(db,period,now=Date.now()) {
   <header><strong>Ning Fang / Research</strong><nav>${[1,7,30,90].map(d=>'<a href="?days='+d+'" '+(d===days?'aria-current="page"':'')+'>'+(d===1?'今天':d+' 天')+'</a>').join('')}</nav></header>
   <main><h1>搜索爬虫与 AI 访问</h1><p>${date(days-1)} 至 ${date(0)} · 北京时间 · 私人报表</p>
   <div class="metrics">${[verified,claimed,unknown,sum(rows)].map((v,i)=>'<div>'+title[i]+'<b>'+v+'</b></div>').join('')}</div>
-  <aside>这里只统计资料接口的请求。直接访问 GitHub Pages 的网页浏览请看 <a href="https://cloud.umami.is/analytics/us/websites/f6f8e790-92b0-41f5-8f1c-1f88ae2f6e3b/events?date=7day">Umami 互动记录</a>。两边无法逐人对应。</aside>
+  <aside>统计 Cloudflare 主站成功返回的网页与资料接口请求。旧网址未跳转的请求不在此列。浏览器互动请看 <a href="https://cloud.umami.is/analytics/us/websites/f6f8e790-92b0-41f5-8f1c-1f88ae2f6e3b/events?date=7day">Umami 互动记录</a>。两边无法逐人对应。</aside>
   <div class="pair"><section><h2>按请求用途</h2>${table(categories,'category','类别',k=>k,false,grouped)}
   <p>用途根据请求标识推断。Googlebot 和 bingbot 从 2026 年 12 月 17 日起单列，历史未知记录保留原分类。</p></section>
   <section><h2>如何看网页浏览</h2>
   <p><b>engaged-page</b>　页面在前台累计可见至少 10 秒，且有点击、触摸、滚轮或键盘操作。每页最多一次，不能证明操作者是真人。</p>
   <p><b>automation-signal</b>　浏览器显示自动化迹象或声明爬虫身份，未经网段核验。</p>
   <p><b>ai-referral</b>　来源链接指向 AI 服务或带有对应推广标记。没有信号时，身份仍然未知。</p></section></div>
+  <div class="pair"><section><h2>网页请求 · ${sum(html)}</h2>${table(categories,'category','用途',k=>k,false,grouped.filter(r=>r.resource.startsWith('page:')))}
+  <p>网页来源不明 ${counts(html)[2]} 次。浏览器和未表明身份的程序都可能在其中。</p></section>
+  <section><h2>资料接口 · ${sum(files)}</h2>${table(categories,'category','用途',k=>k,false,grouped.filter(r=>!r.resource.startsWith('page:')))}
+  <p>接口来源不明 ${counts(files)[2]} 次。网页与资料均按请求计数。</p></section></div>
+  <h2>访问的网页</h2>${pages.length ? table(pages,'resource','路径',k=>k.slice(5)):'<p>本期尚无网页请求。</p>'}
   <div class="pair"><section><h2>哪些服务来过</h2>${table(Object.keys(agents),'agent','请求标识',k=>k+'<small>'+agents[k][1]+'</small>',false)}</section>
   <section><h2>读了哪些资料</h2>${table(Object.keys(labels),'resource','资料',k=>labels[k])}<p>只记成功请求的文件。读取个人资料不会给每个项目分别计数。</p></section></div>
   <h2>按日记录</h2>${table(Array.from({length:days},(_,i)=>date(i)).filter(d=>d===date(0)||rows.some(r=>r.day===d)),'day','日期',d=>d)}

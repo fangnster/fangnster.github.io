@@ -3,7 +3,7 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 
-const host = 'fangnster.github.io';
+const host = 'fangnster.pages.dev';
 const base = 'https://' + host;
 const key = process.env.INDEXNOW_KEY?.trim();
 const manifest = 'content-revisions.json';

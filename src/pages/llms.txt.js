@@ -13,8 +13,8 @@ export function GET() {
     '',
     '## Evidence and background',
     '',
-    '- [Research notes](https://fangnster.github.io/notes/) · [RSS](https://fangnster.github.io/rss.xml) · [JSON Feed](https://fangnster.github.io/feed.json)',
-    '- [中文研究笔记](https://fangnster.github.io/zh/notes/) · [RSS](https://fangnster.github.io/zh/rss.xml) · [JSON Feed](https://fangnster.github.io/zh/feed.json)',
+    '- [Research notes](https://fangnster.pages.dev/notes/) · [RSS](https://fangnster.pages.dev/rss.xml) · [JSON Feed](https://fangnster.pages.dev/feed.json)',
+    '- [中文研究笔记](https://fangnster.pages.dev/zh/notes/) · [RSS](https://fangnster.pages.dev/zh/rss.xml) · [JSON Feed](https://fangnster.pages.dev/zh/feed.json)',
     '- [Professional background](' + site + '/about/)',
     '- [Research record, papers and granted patents](' + site + '/publications/)',
     ...papers.filter(p=>p.code==='CN118822613B' || p.code==='CN107862423B' || p.url==='https://doi.org/10.1145/3701716.3715248').map(p =>

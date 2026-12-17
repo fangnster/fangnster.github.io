@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer';
 import { identify, sync } from './identify.mjs';
 import { dashboard } from './report.mjs';
 
-const site='https://fangnster.github.io';
+const site='https://fangnster.pages.dev';
 const headers = {
   'Cache-Control':'private, no-store',
   'X-Robots-Tag':'noindex',

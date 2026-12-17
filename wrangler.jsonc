@@ -1,0 +1,11 @@
+{
+  "name": "fangnster",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "fang-research-requests",
+    "database_id": "72db8161-1b11-4185-9dfe-bb6cb95839ae"
+  }]
+}
