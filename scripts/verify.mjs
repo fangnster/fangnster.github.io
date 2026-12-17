@@ -7,7 +7,12 @@ const base = 'https://fangnster.github.io';
 const sitemap = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 const urls = new Set(sitemap);
 assert.equal(urls.size, sitemap.length, 'Duplicate URL in sitemap');
-const pages = readdirSync('dist', { recursive: true }).filter((x) => x.endsWith('.html'));
+const preferences = 'analytics-preferences/index.html';
+const prefHtml = read(preferences);
+assert.match(prefHtml, /name="robots" content="noindex,nofollow"/);
+assert.doesNotMatch(prefHtml, /<script[^>]*src=|data-website-id|umami\.track/);
+assert(!urls.has(base + '/analytics-preferences/'));
+const pages = readdirSync('dist', { recursive: true }).filter((x) => x !== preferences && x.endsWith('.html'));
 assert.deepEqual(
   new Set(pages.map((x) => base + '/' + x.replace(/index\.html$/, ''))),
   urls,

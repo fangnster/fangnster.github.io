@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Analytics preferences · Ning Fang</title>
+<style>
+  body { margin: 10vh auto; max-width: 34rem; padding: 0 1.4rem; color: #1d3433; background: #faf9f4; font: 1rem/1.6 system-ui, sans-serif }
+  h1 { font: 2rem/1.25 Georgia, serif }
+  output { display: block; font-weight: 600; margin: 2rem 0 1rem }
+  button { background: #19544c; color: white; padding: .8rem 1.2rem; border: 0; border-radius: .35rem; font: inherit; cursor: pointer }
+</style>
+<main>
+  <h1>Analytics preferences</h1>
+  <p>Exclude your visits and clicks from Umami on fangnster.github.io in this browser profile. Clearing site data resets this choice.</p>
+  <p lang="zh-Hans">可在这台设备的当前浏览器中排除本站浏览和点击。清除网站数据后需重新设置。其他浏览器和设备需分别设置。历史数据保持不变。</p>
+  <output aria-live="polite"></output>
+  <button type="button" hidden></button>
+  <noscript>Enable JavaScript to change this preference.</noscript>
+</main>
+<script>
+  const key = 'umami.disabled';
+  const statusLine = document.querySelector('output');
+  const button = document.querySelector('button');
+  function displayPreference() {
+    try {
+      const excluded = !!localStorage.getItem(key);
+      statusLine.textContent = excluded ? 'Excluded in this browser · 本浏览器已排除' : 'No local exclusion · 本浏览器未设置排除';
+      button.textContent = excluded ? 'Remove exclusion · 取消排除' : 'Exclude this browser · 排除此浏览器';
+      button.hidden = false;
+    } catch {
+      unavailable();
+    }
+  }
+  function unavailable() {
+    statusLine.textContent = 'Site storage unavailable · 无法读写本站设置';
+    button.hidden = true;
+  }
+  button.addEventListener('click', () => {
+    try {
+      if (localStorage.getItem(key)) localStorage.removeItem(key);
+      else localStorage.setItem(key, '1');
+      displayPreference();
+    } catch {
+      unavailable();
+    }
+  });
+  window.addEventListener('storage', displayPreference);
+  window.addEventListener('pageshow', displayPreference);
+  displayPreference();
+</script>
+</html>
