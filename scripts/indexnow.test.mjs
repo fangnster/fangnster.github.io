@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {notify,optionalIndexNow} from './indexnow.mjs';
+import {notify,optionalIndexNow,reconcile} from './indexnow.mjs';
 
 const key='a'.repeat(48);
 const urls=['https://fangnster.pages.dev/notes/'];
@@ -49,7 +49,7 @@ for (const stage of ['verification','submission']) {
     assert(!warnings[0][0].includes(key));
   });
 }
-test('no key, failed revision lookup and empty change list leave publishing intact',async()=>{
+test('no key, failed preparation and empty change list leave publishing intact',async()=>{
   const warnings=[];
   const log=s=>warnings.push(s);
   let calls=0;
@@ -59,6 +59,56 @@ test('no key, failed revision lookup and empty change list leave publishing inta
   assert.equal(calls,0);
   assert.equal(warnings.length,2);
   assert(!warnings.join().includes(key));
+});
+
+const home='https://fangnster.pages.dev/';
+const a='1'.repeat(64), b='2'.repeat(64), c='3'.repeat(64);
+const baseline={[home]:a,[urls[0]]:a};
+for (const code of [200,202]) {
+  test('six failed attempts carry forward until HTTP '+code+', then no duplicate POST',async()=>{
+    let accepted=baseline;
+    const calls=[],warnings=[];
+    const release=async (pages,status)=>optionalIndexNow('notify',key,k=>reconcile(
+      JSON.stringify(pages),()=>accepted,
+      pending=>notify(pending,k,async(url,opts)=>{
+        if(!opts.method) return ok();
+        calls.push(JSON.parse(opts.body).urlList);
+        return new Response('',{status});
+      },skip,skip),snapshot=>{accepted=JSON.parse(snapshot);},skip
+    ),msg=>warnings.push(msg));
+    const missed={...baseline,[urls[0]]:b};
+    await release(missed,503);
+    assert.equal(warnings.length,1);
+    assert.equal(accepted,baseline);
+    assert.deepEqual(calls,Array(6).fill(urls));
+    // Retry the unchanged failed page alone or alongside a newly changed page.
+    const next=code===200 ? missed : {...missed,[home]:c};
+    await release(next,code);
+    assert.deepEqual(calls[6],code===200 ? urls : [home,...urls]);
+    assert.deepEqual(accepted,next);
+    await release(next,code);
+    assert.equal(calls.length,7);
+    assert.equal(warnings.length,1);
+  });
+}
+
+test('missing or unreadable history replays the current sitemap only',async()=>{
+  for(const restore of [()=>({}),()=>{throw Error('expired');}]) {
+    const calls=[];
+    await reconcile(JSON.stringify(baseline),restore,list=>calls.push(list),skip,skip);
+    assert.deepEqual(calls,[[home,...urls]]);
+  }
+});
+
+test('a failure to save cannot hide outstanding changes or fail deployment',async()=>{
+  const calls=[], warnings=[];
+  const next=JSON.stringify({...baseline,[home]:c});
+  for(const save of [()=>{throw Error('write failed');},skip]) {
+    await optionalIndexNow('notify',key,()=>reconcile(next,()=>baseline,
+      list=>calls.push(list),save,skip),msg=>warnings.push(msg));
+  }
+  assert.deepEqual(calls,[[home],[home]]);
+  assert.equal(warnings.length,1);
 });
 test('only submit canonical URLs and stop on a permanent input error',async()=>{
   let posts=0;

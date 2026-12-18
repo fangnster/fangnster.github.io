@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 15
     runs-on: ubuntu-latest
     outputs:
-      urls: ${{ steps.index.outputs.urls }}
+      revisions: ${{ steps.index.outputs.revisions }}
       release: ${{ steps.package.outputs.release }}
     steps:
       - uses: actions/checkout@v6
@@ -38,7 +38,7 @@ jobs:
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
       - run: npm run check
       - run: node --test agent-stat/test.mjs
-      - name: Prepare optional IndexNow proof and changes
+      - name: Prepare optional IndexNow proof and page revisions
         id: index
         continue-on-error: true
         run: node scripts/indexnow.mjs prepare
@@ -78,6 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -97,10 +98,21 @@ jobs:
         run: node scripts/check-live.mjs --both
         env:
           EXPECTED_RELEASE: ${{ needs.build.outputs.release }}
-      - name: Notify IndexNow of changed pages (optional)
-        if: needs.build.outputs.urls != '' && needs.build.outputs.urls != '[]'
+      - name: Notify IndexNow of new and previously missed pages (optional)
+        id: indexnow
+        if: needs.build.outputs.revisions != ''
         continue-on-error: true
         run: node scripts/indexnow.mjs notify
         env:
+          GH_TOKEN: ${{ github.token }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-          CHANGED_URLS: ${{ needs.build.outputs.urls }}
+          CURRENT_REVISIONS: ${{ needs.build.outputs.revisions }}
+      - name: Save accepted IndexNow revisions for the next release (optional)
+        if: steps.indexnow.outputs.accepted == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: indexnow-accepted-v1
+          path: ${{ runner.temp }}/accepted.json
+          overwrite: true
+          if-no-files-found: error

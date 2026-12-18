@@ -1,5 +1,7 @@
 // Build a public proof file for IndexNow. Submit canonical HTML URLs only, after Pages deploys.
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -58,19 +60,69 @@ function httpError(response) {
   return {reason:'HTTP '+response.status, retryAfter};
 }
 
-async function prepare(proofKey) {
-  const next = revisions();
+function prepare(proofKey) {
+  const next = JSON.stringify(revisions());
   writeFileSync('dist/' + proofKey + '.txt', proofKey);
-  writeFileSync('dist/' + manifest, JSON.stringify(next));
-  const previous = await retry('revision lookup', async () => {
-    const response = await fetch(base + '/' + manifest, options());
-    if (response.status===404) return {ok:true, value:{}};
-    if (!response.ok) return httpError(response);
-    return {ok:true, value:await response.json()};
-  },wait,[2000,5000]);
-  const urls = changes(previous.value, next);
-  appendFileSync(process.env.GITHUB_OUTPUT, 'urls=' + JSON.stringify(urls) + '\n');
-  console.log(urls.length + ' new or updated canonical pages');
+  writeFileSync('dist/' + manifest, next);
+  appendFileSync(process.env.GITHUB_OUTPUT, 'revisions=' + next + '\n');
+}
+
+function parseRevisions(json) {
+  const pages = JSON.parse(json);
+  if (!pages || !pages[base+'/'] || !Object.entries(pages).every(([url, hash]) =>
+    isPage(url) && typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash))) {
+    throw Error('Invalid IndexNow revisions');
+  }
+  return pages;
+}
+
+// Public URLs and content hashes only. A live manifest proves deployment, not delivery.
+export function lastAccepted() {
+  const repo = process.env.GITHUB_REPOSITORY;
+  const name = 'indexnow-accepted-v1';
+  const gh = (...args) => execFileSync('gh', args, {
+    encoding:'utf8', timeout:30000, stdio:['ignore','pipe','pipe'],
+    env:{...process.env, INDEXNOW_KEY:''},
+  });
+  const api = path => JSON.parse(gh('api','repos/'+repo+'/actions/'+path));
+  const {artifacts} = api('artifacts?name='+name+'&per_page=100');
+  const latest = artifacts.filter(a => !a.expired && a.name===name &&
+    a.workflow_run?.head_branch==='main' &&
+    a.workflow_run.head_repository_id===Number(process.env.GITHUB_REPOSITORY_ID))
+    .sort((a,b)=>b.id-a.id)[0];
+  if (!latest) return {};
+  const id = String(latest.workflow_run.id);
+  const run = api('runs/'+id);
+  if (run.path!=='.github/workflows/pages.yml' || !['push','workflow_dispatch'].includes(run.event)
+      || run.head_repository?.full_name!==repo || run.head_branch!=='main') {
+    throw Error('Unexpected IndexNow artifact source');
+  }
+  const dir = mkdtempSync(join(process.env.RUNNER_TEMP,'previous-indexnow-'));
+  gh('run','download',id,'--repo',repo,'--name',name,'--dir',dir);
+  return parseRevisions(readFileSync(join(dir,'accepted.json'),'utf8'));
+}
+
+export async function reconcile(current, restore, submit, save, log=report) {
+  const next = parseRevisions(current);
+  let previous;
+  try { previous = restore(); }
+  catch {
+    log('IndexNow history unavailable. Resubmitting current public pages.',true);
+    previous = {};
+  }
+  const pending = changes(previous,next);
+  log('IndexNow: '+pending.length+' of '+Object.keys(next).length+' pages pending.');
+  if (pending.length) await submit(pending);
+  // A failed proof or POST throws before this point. Refresh on quiet releases too.
+  save(current);
+}
+
+function submitPending(proofKey) {
+  return reconcile(process.env.CURRENT_REVISIONS, lastAccepted,
+    urls=>notify(urls,proofKey), current=>{
+      writeFileSync(join(process.env.RUNNER_TEMP,'accepted.json'),current);
+      appendFileSync(process.env.GITHUB_OUTPUT,'accepted=true\n');
+    });
 }
 
 export async function notify(urlList, proofKey, load=fetch, pause=wait, log=report) {
@@ -101,15 +153,14 @@ export async function optionalIndexNow(action, proofKey, operation, log=report) 
   }
   try { await operation(proofKey); }
   catch (error) {
-    const detail = /^IndexNow (verification|submission|revision lookup) attempt /.test(error.message)
+    const detail = /^IndexNow (verification|submission) attempt /.test(error.message)
       ? error.message : 'IndexNow '+action+' was unsuccessful';
-    log(detail+'. Search notification incomplete. Website checks run separately.',true);
+    log(detail+'. Pending pages will be retried on the next verified release.',true);
   }
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const action=process.argv[2];
   if (!['prepare','notify'].includes(action)) throw Error('Expected prepare or notify');
-  await optionalIndexNow(action,key,action==='prepare' ? prepare :
-    proofKey=>notify(JSON.parse(process.env.CHANGED_URLS),proofKey));
+  await optionalIndexNow(action,key,action==='prepare' ? prepare : submitPending);
 }
