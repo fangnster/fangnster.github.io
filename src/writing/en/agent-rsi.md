@@ -9,12 +9,14 @@ project: "AgentRSI"
 headline: "AgentRSI and recursive self-improvement in coding agents"
 abstract: "Ning Fang’s AgentRSI compares three approaches to code repair under equal budgets. Whether a self-revising method transfers to unseen tasks remains open."
 summary: "AgentRSI is an evaluation framework I built to study how coding agents improve. It compares ways of fixing bugs and tests whether lessons from one project help on unfamiliar code."
-updated: "2026-12-16"
+updated: "2026-12-18"
 ---
 
 Give an agent enough attempts at the same bug and it may eventually find a fix. I’d like to know how it handles the next bug.
 
 Suppose an agent finds the problem by writing a small test that reproduces it. It could make that the first step in its repair routine. A harder question is how to decide which lessons to keep. Letting the agent revise that decision process is the part of recursive self-improvement I study.
+
+[AgentRSI research materials on GitHub](https://github.com/fangnster/AgentRSI) include both studies, the aggregate data behind the figures, and the proposed evaluation for coding agents.
 
 ## How can I tell whether a coding agent has improved?
 

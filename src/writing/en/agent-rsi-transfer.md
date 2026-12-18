@@ -10,7 +10,7 @@ headline: "How much of a learning advantage survives a new set of examples?"
 abstract: "In 1,536 simulated AgentRSI environments, the estimated advantage of reusing an earlier choice fell to 8.5% of its reference value on fresh teaching inputs. The interval included zero."
 summary: "I picked the better of two learning histories after seeing how their successors performed. Then I kept that choice fixed and changed what the next generation learned from."
 published: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-18"
 ---
 
 ## What exactly did I choose?
@@ -32,3 +32,5 @@ That last estimate is **8.5% of the original advantage**, with a simultaneous 95
 When I moved both histories to a different environment and used its local learner, the estimate was −0.4% of the original advantage (−16.6% to 16.2%). Taking the original learner along gave an estimate of 127.8%, with an interval so wide (−250.8% to 507.7%) that I can draw little from it.
 
 I resampled 768 pairs of environments 50,000 times and adjusted the four retention intervals for multiple comparisons. These are simulation results from AgentRSI experiment 283. They leave open whether a coding agent can improve its own learning rule on unfamiliar repositories.
+
+[Experiment 283 on GitHub](https://github.com/fangnster/AgentRSI/tree/main/experiments/283) includes the chart and separate tables for changes to teaching conditions and changes to the environment.

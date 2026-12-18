@@ -9,7 +9,7 @@ headline: "Did the coding agent learn, or did it just get another try?"
 abstract: "A proposed AgentRSI test separates changes to a repair routine from changes to the rule that chooses what to learn."
 summary: "I’d be reluctant to call a second successful patch evidence of learning. I’d rather give the agent a different repository and see what it does first."
 published: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-18"
 ---
 
 Imagine a date parser that works all year until the clocks change. An agent spends most of its budget editing the parser. On its last attempt it writes a test that crosses the clock change. The test exposes the bug.
@@ -31,3 +31,5 @@ Before opening the second repository, I’d freeze the routines and rules, clear
 If groups two and three both beat group one, the fixed learning rule might explain the whole gain. The comparison I need is **group three against group two** across many previously unseen tasks. A single pagination fix would make a good example and a poor result to generalise from.
 
 For an example of running patches against a repeatable test environment, see the [SWE-bench evaluation guide](https://www.swebench.com/SWE-bench/guides/evaluation/). The comparison above is a proposed protocol. I don’t yet have a result showing an advantage for the third group.
+
+[Read the proposed evaluation protocol on GitHub](https://github.com/fangnster/AgentRSI/tree/main/protocol).

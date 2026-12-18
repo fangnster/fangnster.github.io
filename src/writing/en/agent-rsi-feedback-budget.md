@@ -10,7 +10,7 @@ headline: "How much feedback should an agent spend choosing what to learn?"
 abstract: "In 1,536 simulated AgentRSI environments, spending a third of a fixed feedback budget on trials yielded a mean score of 0.10634. Keeping the previous winner and training with the full budget scored 0.30516."
 summary: "I gave an agent two ways to start its next round of learning. It could try both briefly, or pick one immediately and spend every remaining example on learning. I wanted to know what the trial bought."
 published: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-18"
 ---
 
 ## The cost of a second opinion
@@ -32,3 +32,5 @@ So I ran a control that paid for the same trials, ignored their results and kept
 The score measures normalized cost saved per million inputs against a common starting point. It includes cases where the previous generation stayed in place. I used paired resampling and corrected the 95% intervals within each family of comparisons.
 
 I’d next test a trial whose examples can be reused. Throwing them away was a deliberate restriction in AgentRSI experiment 282. These results apply to that design. The budget counts simulated feedback, so it tells me nothing directly about model API bills or how long training would take.
+
+[Experiment 282 on GitHub](https://github.com/fangnster/AgentRSI/tree/main/experiments/282) includes the four group means and the two paired differences with their intervals.
