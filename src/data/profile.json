@@ -6,15 +6,15 @@
   "orcid": "https://orcid.org/0009-0007-7916-1171",
   "email": "fangnster@gmail.com",
   "github": "https://github.com/fangnster",
-  "updated": "2026-12-16",
+  "updated": "2026-12-18",
   "en": {
-    "title": "Independent AI researcher",
+    "title": "AI Researcher & Engineer",
     "themes": [
       "AI Agents",
       "Recursive Self-Improvement",
       "Prediction Markets"
     ],
-    "intro": "I led the design of a credit review agent for a bank. My current research focuses on how coding agents learn from mistakes in AgentRSI and how traders choose wallets to follow on Polymarket.",
+    "intro": "I study how AI agents learn from experience, how they make decisions, and how people behave in prediction markets.",
     "bio": "I’m Ning Fang. I’ve spent more than twenty years building software and doing research. In search and recommendations, I tried to work out what someone wanted from a few words in a search box. Later, in banking, I had a whole conversation to work with and still had to figure out what the customer needed.",
     "skills": [
       "AI agent architecture",
@@ -65,13 +65,13 @@
     ]
   },
   "zh": {
-    "title": "独立人工智能研究者",
+    "title": "人工智能研究者与工程师",
     "themes": [
       "AI 智能体",
       "递归自我改进",
       "预测市场"
     ],
-    "intro": "我主导设计过银行信用评审智能体。最近我用 AgentRSI 研究编程智能体怎样从错误中学习，也在回放 Polymarket 的历史交易，看看跟单的人当时能发现哪些信号。",
+    "intro": "我研究 AI 智能体怎样从经验中学习、如何做决策，也研究人们在预测市场中的交易行为。",
     "bio": "我是方宁，做软件和研究有二十多年了。早年我做搜索和推荐，琢磨的是用户敲进几个字，最想看到哪条结果。后来做金融科技，我又花了不少时间研究怎么从一段对话里听懂客户要办什么业务。",
     "skills": [
       "智能体架构",

@@ -97,7 +97,7 @@ export function invitation(lang, topic = '') {
   const zh = lang === 'zh';
   const subject = topic || (zh ? '技术交流与合作' : 'Research and engineering inquiry');
   const body = zh
-    ? '方宁博士，您好！\n\n我的团队或个人介绍：\n想讨论的问题：\n希望您参与的方式：\n地点、时间或预算（如适用）：\n相关链接：\n'
+    ? '方宁，您好！\n\n我的团队或个人介绍：\n想讨论的问题：\n希望您参与的方式：\n地点、时间或预算（如适用）：\n相关链接：\n'
     : 'Hello Ning,\n\nA little about my team or me:\nThe problem we are working on:\nHow we could work together:\nLocation, timing or budget (if relevant):\nMore information:\n';
   return (
     'mailto:' +
@@ -119,7 +119,6 @@ export function structuredData(lang, path, title, description, article) {
     '@id': id,
     name: person.name,
     alternateName: [person.nameZh, person.handle],
-    honorificSuffix: person.degree,
     url: site + '/',
     image: site + '/art/ning-fang.webp',
     sameAs: [person.github, person.orcid],
@@ -205,7 +204,7 @@ export function structuredData(lang, path, title, description, article) {
         })),
     };
   }
-  const website = { '@type':'WebSite', '@id':site + '/#website', name:'Ning Fang, PhD',
-    alternateName:'方宁博士', url:site + '/', inLanguage:['en','zh-Hans'], publisher:author };
+  const website = { '@type':'WebSite', '@id':site + '/#website', name:'Ning Fang',
+    alternateName:'方宁', url:site + '/', inLanguage:['en','zh-Hans'], publisher:author };
   return { '@context': 'https://schema.org', '@graph': [profile, page, website] };
 }

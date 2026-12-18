@@ -4,12 +4,29 @@ const { chart, lang } = Astro.props;
 const zh = lang === 'zh';
 const interval = chart.key === 'transfer';
 const events = chart.key === 'events';
+const coverage = chart.key === 'coverage';
+const peak = coverage ? Math.max(...chart.rows.map(row => row.value)) : 0;
 const pct = (v:number) => ((v+10)/115*100)+'%';
 ---
 <figure>
   <div class="kicker">{chart.source}</div>
   <figcaption>{chart.title}</figcaption>
-  {chart.rows.map(row => (
+  {coverage ? (
+    <table>
+      <thead><tr>
+        <th scope="col">{zh?'日期':'Date'}</th>
+        <th scope="col">{zh?'记录数':'Records'}</th>
+        <th scope="col">{zh?'映射率':'Mapped'}</th>
+      </tr></thead>
+      <tbody>{chart.rows.map(row => (
+        <tr>
+          <th scope="row"><time datetime={row.date}>{row.label}</time></th>
+          <td><div class="volume"><span aria-hidden="true"><i style={{width:(100*row.value/peak)+'%'}}></i></span><data value={row.value}>{row.amount}</data></div></td>
+          <td>{row.detail}</td>
+        </tr>
+      ))}</tbody>
+    </table>
+  ) : chart.rows.map(row => (
     <div class="item">
       <div class="label">
         <span>{row.label}</span>
@@ -45,6 +62,13 @@ const pct = (v:number) => ((v+10)/115*100)+'%';
   .kicker,.numbers,.ticks {font: 500 12px/1.4 var(--mono);font-variant-numeric:tabular-nums;}
   .kicker {color:#455975;letter-spacing:.03em;}
   figcaption {margin:8px 0 24px;font:400 clamp(23px,2.5vw,30px)/1.15 var(--serif);text-wrap:balance;}
+  table {width:100%;border-collapse:collapse;font:500 clamp(11px,2.3vw,14px)/1.5 var(--mono);font-variant-numeric:tabular-nums;}
+  th,td {text-align:right;padding:5px 0;border-bottom:1px solid #d9e1eb;}
+  th:first-child {text-align:left;white-space:nowrap;font-weight:500;}
+  th:first-child,td:last-child {width:1%;padding-inline-end:12px;}
+  th:last-child,td:last-child {padding:0 0 0 12px;white-space:nowrap;color:#345674;}
+  .volume {display:grid;grid-template-columns:1fr 10ch;align-items:center;}
+  .volume i {display:block;height:10px;background:var(--blue);}
   .item+.item {margin-top:18px;}
   .label,.numbers,.legend {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;}
   .label {justify-content:space-between; font-size:15px; font-weight:550;}

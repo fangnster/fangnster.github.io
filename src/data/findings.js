@@ -1,5 +1,28 @@
 // Curated public aggregates only. Each row supplies both the chart and the text alternatives.
 const series = {
+  coverage: {
+    en: ['Records checked each day', 'Polymarket · 5–18 Dec 2026',
+      'Every eligible record mapped to a market in all 14 checks. Each bar starts at zero. Dates are audit dates in Beijing time. The windows overlap.'],
+    zh: ['每天核查了多少条记录？', 'Polymarket · 2026 年 12 月 5–18 日',
+      '14 次检查中，纳入核查的记录都能对应到市场。横条从零起算。日期按北京时间的检查日标注，相邻检查的时间窗口有重叠。'],
+    columns: ["audit_date_utc_plus_8", "eligible_role_rows", "mapped_role_rows", "coverage_pct", "missing_event_group_keys"],
+    rows: [
+      ["2026-12-05", "2026-12-05", 781825, 781825, 100, 0],
+      ["2026-12-06", "2026-12-06", 1093323, 1093323, 100, 0],
+      ["2026-12-07", "2026-12-07", 903978, 903978, 100, 0],
+      ["2026-12-08", "2026-12-08", 598593, 598593, 100, 0],
+      ["2026-12-09", "2026-12-09", 486931, 486931, 100, 0],
+      ["2026-12-10", "2026-12-10", 553856, 553856, 100, 0],
+      ["2026-12-11", "2026-12-11", 568681, 568681, 100, 0],
+      ["2026-12-12", "2026-12-12", 505242, 505242, 100, 0],
+      ["2026-12-13", "2026-12-13", 265876, 265876, 100, 0],
+      ["2026-12-14", "2026-12-14", 375363, 375363, 100, 0],
+      ["2026-12-15", "2026-12-15", 332066, 332066, 100, 0],
+      ["2026-12-16", "2026-12-16", 377001, 377001, 100, 0],
+      ["2026-12-17", "2026-12-17", 329132, 329132, 100, 0],
+      ["2026-12-18", "2026-12-18", 365836, 365836, 100, 0],
+    ],
+  },
   transfer: {
     en: ['How much of the original advantage remained?', 'AgentRSI · Experiment 283',
       'The original teaching run sets the 100% reference. Lines show simultaneous 95% intervals. Zero means no advantage over random inheritance.'],
@@ -43,6 +66,11 @@ export function figure(key,lang) {
   const data=series[key];
   const [title,source,caption]=data[lang];
   const rows=data.rows.map(([en,zh,value,lo,hi]) => {
+    if (key === 'coverage') {
+      const date = new Date(en + 'T00:00:00Z');
+      const label = lang === 'zh' ? '12月' + date.getUTCDate() + '日' : 'Dec ' + date.getUTCDate();
+      return {label, amount:value.toLocaleString('en-US'), detail:hi+'%', value, date:en};
+    }
     const label=lang==='zh' ? zh : en;
     const amount=key==='transfer' ? value+'%' : key==='budget' ? value.toFixed(5) : String(value);
     const detail=key==='transfer' && lo!=null ? '['+lo.toFixed(1)+'%, '+hi.toFixed(1)+'%]' : '';

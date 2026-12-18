@@ -3,6 +3,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const read = (path) => readFileSync('dist/' + path, 'utf8');
 const profile = JSON.parse(read('profile.json'));
+assert.equal(profile.degree,'PhD');
+assert(profile.education.some(row => row[0].startsWith('PhD')));
 const base = 'https://fangnster.pages.dev';
 const sitemap = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 const urls = new Set(sitemap);
@@ -36,6 +38,7 @@ for (const url of urls) {
   const path = new URL(url).pathname;
   const html = read(path.slice(1) + 'index.html');
   built.set(url, html);
+  assert.doesNotMatch(html,/Ning Fang, PhD|方宁博士|honorificSuffix/);
   const zh = path.startsWith('/zh/');
   const lang = zh ? 'zh-Hans' : 'en';
   const enPath = zh ? path.slice(3) : path;
@@ -185,8 +188,21 @@ for (const lang of ['en', 'zh']) {
     assert(fullText.includes(url));
     assert.deepEqual(source.details[key].en.sources,source.details[key].zh.sources);
     assert.doesNotMatch(csv + body, /0x[a-f0-9]{40}|\/Users\/|bbi9k6pg|\.npz|\.dylib|access_token/i);
-    for (const line of csv.trim().split(/\\r?\\n/).slice(1)) {
-      const value = line.split('","')[1].replaceAll('"', '');
+    const records = csv.trim().split(/\r?\n/).slice(1);
+    if (key === 'polymarket-data-quality') {
+      assert.equal(records.length,14);
+      for (const [i,line] of records.entries()) {
+        const [date,total,mapped,pct,missing] = line.replaceAll('"','').split(',');
+        assert.equal(date, '2026-12-' + String(i+5).padStart(2,'0'));
+        assert(+total>0 && +mapped===+total && +pct===100 && +missing===0);
+        const amount = Number(total).toLocaleString('en-US');
+        assert(article.includes(amount) && body.includes(amount) && article.includes(date));
+      }
+      continue;
+    }
+    for (const line of records) {
+      const value = line.match(/^"(?:[^"]|"")*","([^"]+)"/)?.[1];
+      assert(value, key + ' missing numeric column');
       assert(article.includes(value) && body.includes(value), key + ' missing chart value ' + value);
     }
   }

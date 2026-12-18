@@ -36,7 +36,7 @@ const t = (en, cn) => (zh ? cn : en);
 const link = (p = '') => route(lang, p);
 const nav = menus[lang],
   data = person[lang],
-  name = t('Ning Fang, PhD', '方宁博士');
+  name = t('Ning Fang', '方宁');
 const home = !path;
 const group = path.split('/')[0] || 'home';
 const entries = articles.filter((a) => a.lang === lang);
@@ -221,7 +221,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
               {data.title}
             </div>
             <h1>
-              {t('Ning Fang,', '方宁')} <em>{t('PhD', '博士')}</em>
+              {name}
             </h1>
             <p>{data.intro}</p>
             <div class="direct">

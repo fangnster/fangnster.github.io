@@ -12,7 +12,7 @@ summary: "我用历史回放和模拟交易研究 Polymarket 上的跟单。把�
 updated: "2026-12-18"
 ---
 
-我把[研究笔记、图表和数据表整理在 GitHub 上](https://github.com/fangnster/Polymarket-Research)。历史回放和虚构的订单簿示例各有一组数据。
+我把[研究笔记、图表和数据表整理在 GitHub 上](https://github.com/fangnster/Polymarket-Research)。回放一笔交易之前，我会先查这条记录里的代币能否对应到市场，有没有事件分组标识。这篇[数据核查笔记](/zh/notes/polymarket-data-quality/)记录了连续 14 天的检查结果。
 
 ## 选钱包时，前视偏差是怎么来的？
 

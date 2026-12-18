@@ -2,7 +2,7 @@ import { agentFile, articles, person, route, site, papers } from '../data/site.j
 export function GET() {
   const en = articles.filter(a => a.lang === 'en');
   const lines = [
-    '# Ning Fang, PhD · 方宁博士 · @' + person.handle,
+    '# Ning Fang · 方宁 · @' + person.handle,
     '',
     '> Independent AI researcher and engineer working on coding agent evaluation, banking AI and Polymarket wallet analysis. Open to engineering roles, consulting and joint research.',
     '',

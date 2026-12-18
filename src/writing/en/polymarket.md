@@ -12,7 +12,7 @@ summary: "I built a replay and paper trading system to study copy trading on Pol
 updated: "2026-12-18"
 ---
 
-I’ve put the [research notes, figures and data tables on GitHub](https://github.com/fangnster/Polymarket-Research). The historical replay and the fictional order book example have separate datasets.
+I’ve put the [research notes, figures and data tables on GitHub](https://github.com/fangnster/Polymarket-Research). The [daily data checks](/notes/polymarket-data-quality/) cover a question I ask before replaying a trade. Can I trace the token in the record back to its market and find an event group for it?
 
 ## How does look-ahead bias affect wallet selection?
 

@@ -6,7 +6,7 @@ export const notesFor = lang => articles.filter(a => a.lang === lang && a.group 
 const escapeXML = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function feed(lang, json) {
   const language = lang === 'zh' ? 'zh-Hans' : 'en';
-  const title = lang === 'zh' ? '方宁博士 · 研究笔记' : 'Ning Fang, PhD · Research notes';
+  const title = lang === 'zh' ? '方宁 · 研究笔记' : 'Ning Fang · Research notes';
   const home = site + route(lang, 'notes');
   const feedUrl = site + route(lang) + (json ? 'feed.json' : 'rss.xml');
   const items = notesFor(lang).map(a => {

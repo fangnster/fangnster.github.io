@@ -1,6 +1,7 @@
 import { agents, feeds, maxAge } from './providers.mjs';
 const labels = {profile:'个人资料', 'ai-agents':'AI 智能体', 'agent-rsi':'AgentRSI', polymarket:'Polymarket', applymentor:'千里策', solonai:'SolonAI', 'audit-ai':'AuditAI', skillseal:'SkillSeal',
   'agent-rsi-transfer':'AgentRSI · 迁移实验', 'agent-rsi-feedback-budget':'AgentRSI · 反馈预算',
+  'polymarket-data-quality':'Polymarket · 数据核查',
   'polymarket-event-overlap':'Polymarket · 事件重合', 'testing-agent-learning':'智能体学习评测',
   'replaying-a-trade':'交易回放', 'credit-review-evidence':'信贷复核证据'};
 const styles = `
