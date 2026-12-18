@@ -44,6 +44,36 @@ const notes = notesFor(lang);
 const research = entries.filter((a) => a.group === 'research');
 const projects = entries.filter((a) => a.group === 'projects');
 const current = entries.find((a) => a.path === path);
+const studies = [
+  {
+    slug: 'agent-rsi', repo: 'https://github.com/fangnster/AgentRSI',
+    topic: t('Recursive self-improvement', '智能体递归自我改进'),
+    finding: 'transfer', other: 'budget',
+    otherTitle: t('Trial costs', '反馈预算实验'),
+    heading: t('AgentRSI and learning transfer', 'AgentRSI 的经验迁移实验'),
+    prefix: t('In simulation, an estimated ', '模拟中更换样本和反馈扰动后，原有优势估计仅保留 '),
+    metric: '8.5%',
+    result: t(' of the advantage survived new inputs. The 95% interval included zero.', '，95% 区间包含零。'),
+    lead: t('Across 1,536 simulations, choosing a learning history in hindsight beat random selection. With new examples and noise, only an estimated 8.5% of that advantage remained (95% interval −5.9% to 23%).', '在 1,536 个模拟环境中，事后选出的学习历史优于随机选择。更换样本和反馈扰动后，估计仅保留原优势的 8.5%（95% 区间为 −5.9% 至 23%），迁移效果仍不确定。'),
+  },
+  {
+    slug: 'polymarket', repo: 'https://github.com/fangnster/Polymarket-Research',
+    topic: t('Wallet research & trade replay', '钱包研究与跟单回放'),
+    finding: 'events', other: 'coverage',
+    otherTitle: t('Data checks', '每日数据核查'),
+    heading: t('Polymarket wallet research and trade replay', 'Polymarket 钱包研究与跟单回放'),
+    prefix: t('One trade per game cut simulated fills from ', '每场比赛限一笔，模拟成交从 '),
+    metric: t('36 to 28', '36 笔降至 28 笔'),
+    result: t('. Twelve markets shared just four games.', '。原有 12 笔成交集中在 4 场比赛。'),
+    lead: t('In a replay of 36 different markets, 12 simulated fills depended on just four games. Limiting each game to one fill left 28 in total. Counting markets alone can hide repeated exposure to the same event.', '回放中，36 笔模拟成交分属 36 个市场，其中 12 笔却只涉及 4 场比赛。每场限一笔后，总数降至 28 笔。只看市场数量，容易低估同一事件带来的集中风险。'),
+  },
+].map(study => ({
+  ...study,
+  item: research.find(a => a.slug === study.slug)!,
+  note: entries.find(a => a.finding === study.finding)!,
+  extra: entries.find(a => a.finding === study.other)!,
+}));
+const featured = studies.find(a => a.slug === current?.slug);
 const Content = current?.Content;
 const cover = '/art/shanghai-notes.webp';
 const illustration = (item: { art: string }) => '/art/' + item.art + '.webp';
@@ -218,18 +248,19 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
             <div class="eyebrow">
               <img class="portrait" src="/art/ning-fang.webp" width="384" height="384"
                 alt={t('Ning Fang', '方宁')} fetchpriority="high" />
-              {data.title}
+              {t('AI Researcher · AI Architect · FinTech', 'AI 研究员 · AI 架构师 · 金融科技')}
             </div>
             <h1>
-              {name}
+              {name} <em>{t('PhD', '博士')}</em>
             </h1>
-            <p>{data.intro}</p>
+            <p>{t('I study how AI agents learn and make decisions. At CCB FinTech, I led the design of a production credit review agent and the firm’s work on a national study of interbank trading.', '我研究 AI 智能体如何学习和决策。在建信金科，我主导设计了已上线的信贷审查智能体，并带队参与国家级银行间资金交易研究项目。')}</p>
             <div class="direct">
               <a href={person.github} rel="me">
                 <Icon name="github" size={20} />
                 GitHub
                 <Icon name="ext" size={16} />
               </a>
+              <a href="https://www.linkedin.com/in/ning-fang-6049a747/" rel="me">LinkedIn <Icon name="ext" size={16} /></a>
               <a href={invitation(lang)} data-umami-event="contact-email">
                 <Icon name="mail" size={20} />
                 {person.email}
@@ -266,17 +297,30 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
           )}
         </section>
       )}
-      {(home || path === 'research') && (
-        <section class:list={['themes', { ruled: home }]} id="research">
-          {home && (
-            <div class="sectionhead">
-              <h2>{t('Research areas', '研究方向')}</h2>
-              <a href={link('research')}>
-                {t('All research', '全部研究')}
-                <Icon />
-              </a>
-            </div>
-          )}
+      {home && (
+        <section class="highlights ruled" id="research">
+          <div class="sectionhead">
+            <h2>{t('Featured research', '精选研究')}</h2>
+            <a href={link('research')}>{t('All research', '全部研究')} <Icon /></a>
+          </div>
+          <div class="pair">
+            {studies.map(study => (
+              <article class="study">
+                <img src={illustration(study.item)} width="1000" height="400" alt="" />
+                <h3><a href={link(study.item.path)}>{study.item.project}</a></h3>
+                <div class="subject">{study.topic}</div>
+                <p>{study.prefix}<strong>{study.metric}</strong>{study.result}</p>
+                <div class="study-links">
+                  <a href={link(study.item.path)}>{t('Results & chart', '研究成果与图表')} <Icon /></a>
+                  <a href={study.repo} aria-label={study.item.project + ' GitHub'}><Icon name="github" /> GitHub <Icon name="ext" size={14} /></a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+      {path === 'research' && (
+        <section class="themes" id="research">
           <div class="cards">
             {research.map((item) => (
               <a class="card" href={link(item.path)}>
@@ -310,11 +354,35 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
           )}
         </section>
       )}
+      {home && (
+        <section class="list ruled">
+          <div class="credentials">
+            <a href={link('about')}><strong>20+</strong>{t('years in technology', '年技术经验')}</a>
+            <a href={link('publications')}><strong>5</strong>{t('granted patents', '项授权发明专利')}</a>
+            <a href={link('publications')}><strong>34</strong>{t('citing patent families', '个引用专利族')}</a>
+            <a href={link('projects')}><strong>4</strong>{t('open-source projects', '个开源项目')}</a>
+          </div>
+          <div class="sectionhead">
+            <h2>{t('AI in banking', '银行业 AI 应用')}</h2>
+            <a href={link('about')}>{t('Experience', '职业经历')} <Icon /></a>
+          </div>
+          <a class="row" href={link('research/ai-agents')}>
+            <h3>{t('Credit review', '信贷审查')}</h3>
+            <p>{t('Reviewers can trace a supplier concentration warning in a draft report through a knowledge graph to the original documents.', '审查人员可以从报告草稿中的供应商集中度预警出发，沿知识图谱回溯到原始材料，逐项核实。')}</p>
+            <small>{t('Production', '已上线')}</small><Icon />
+          </a>
+          <a class="row" href={link('about')}>
+            <h3>{t('Interbank trading', '银行间资金交易')}</h3>
+            <p>{t('In research with Fudan and Zhejiang universities, AI tracked intent during negotiations and drafted replies for traders to review.', '与复旦大学、浙江大学合作研究如何在多轮询报价中识别交易意图，生成供交易员审核的回复建议。')}</p>
+            <small>2023–2025</small><Icon />
+          </a>
+        </section>
+      )}
       {(home || path === 'projects') && (
         <section class:list={['list', { ruled: home }]}>
           {home && (
             <div class="sectionhead">
-              <h2>{t('Selected projects', '精选项目')}</h2>
+              <h2>{t('Open-source projects', '开源项目')}</h2>
               <a href={link('projects')}>
                 {t('All projects', '全部项目')}
                 <Icon />
@@ -329,6 +397,15 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
               <Icon name="ext" size={22} />
             </a>
           ))}
+        </section>
+      )}
+      {home && (
+        <section class="list ruled">
+          <div class="sectionhead">
+            <h2>{t('Research impact', '研究成果')}</h2>
+            <a href={link('publications')}>{t('Papers & patents', '论文与专利')} <Icon /></a>
+          </div>
+          <p>{t('My doctoral work explored how people process text in context. Of my five granted Chinese invention patents, the one on keyword extraction was cited by 34 patent families according to Google Patents in December 2026.', '我的博士研究探讨人如何结合语境理解文本。五项获授权的中国发明专利中，文本关键词提取方法被 34 个专利族引用（Google Patents，2026 年 12 月）。')}</p>
         </section>
       )}
       {(home || path === 'notes' || path === 'research') && (
@@ -359,14 +436,19 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
         </section>
       )}
       {current && (
-        <article>
+        <article class:list={{ spotlight: !!featured }}>
           <div class="pageintro">
             <a class="back" href={link(group)}>
               <Icon />
               {nav[group]}
             </a>
-            <h1 class="topic">{current.headline}</h1>
-            <p>{current.summary}</p>
+            <h1 class="topic">{featured?.heading ?? current.headline}</h1>
+            <p>{featured ? featured.lead : current.summary}</p>
+            {featured && <div class="study-links">
+              <a href={featured.repo}><Icon name="github" /> GitHub <Icon name="ext" size={15} /></a>
+              <a href={link(featured.note.path)}>{t('Methods', '实验详解')} <Icon /></a>
+              <a href={link(featured.extra.path)}>{featured.otherTitle} <Icon /></a>
+            </div>}
             <div class="meta">
               <a href={link('about')}>{name}</a> <b>·</b> {current.status} <b>·</b> {t('Updated', '更新于')}{' '}
               <time datetime={current.updated}>{current.updated}</time>
@@ -375,6 +457,8 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
           <div class="story">
             <img class="story-art" width="1000" height="400" src={illustration(current)} alt="" />
             <div class="prose">
+              {featured && <ResultChart chart={featured.note.chart} lang={lang} />}
+              {featured && <p>{current.summary}</p>}
               {current.chart && <ResultChart chart={current.chart} lang={lang} />}
               <Content />
               {current.code && (
