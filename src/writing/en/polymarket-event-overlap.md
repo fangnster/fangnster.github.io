@@ -10,7 +10,7 @@ headline: "On Polymarket, 12 different markets came down to four games"
 abstract: "In a December 2026 Polymarket replay, limiting simulated fills to one per identified game reduced the count from 36 to 28. The eight removed fills clustered in four games."
 summary: "I counted 36 simulated fills across 36 market IDs. Then I grouped the markets by the games they referred to. Twelve of those fills came from just four games."
 published: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-18"
 ---
 
 ## A market ID answers only one question
@@ -30,3 +30,5 @@ I matched the two lists by market. All 28 fills that remained were present in th
 I’d show how many markets point to the same underlying event, then inspect the directions and sizes of the positions. Two positions on the same game can reinforce each other or partly offset each other.
 
 This was a retrospective simulation over a short window. A 22.2% drop in fill count says nothing by itself about the size of a potential loss, and the replay does not establish live profitability. It does show why I’d group trades by event before describing a portfolio as diversified.
+
+The [event study on GitHub](https://github.com/fangnster/Polymarket-Research/tree/main/event-overlap) includes a chart, the four game counts and a comparison of the Beijing and UTC calendars.

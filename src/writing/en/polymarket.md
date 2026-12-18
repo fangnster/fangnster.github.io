@@ -9,8 +9,10 @@ project: "Polymarket"
 headline: "Polymarket wallet analysis and copy trading simulations"
 abstract: "Ning Fang studies how hindsight, execution delays and missed trades affect Polymarket wallet selection. The study uses historical replay and paper trading."
 summary: "I built a replay and paper trading system to study copy trading on Polymarket. It tests which wallets a trader could have identified at the time and whether a follower could have obtained a similar price."
-updated: "2026-12-16"
+updated: "2026-12-18"
 ---
+
+I’ve put the [research notes, figures and data tables on GitHub](https://github.com/fangnster/Polymarket-Research). The historical replay and the fictional order book example have separate datasets.
 
 ## How does look-ahead bias affect wallet selection?
 

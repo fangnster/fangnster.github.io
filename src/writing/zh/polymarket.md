@@ -9,8 +9,10 @@ project: "Polymarket"
 headline: "Polymarket 钱包行为分析与跟单模拟"
 abstract: "方宁通过历史回放研究 Polymarket 钱包筛选和跟单中的前视偏差，模拟成交延迟、价格变化与未成交的影响。研究未报告实盘收益。"
 summary: "我用历史回放和模拟交易研究 Polymarket 上的跟单。把交易记录还原到下单那一刻，就能检验当时看得出哪些钱包值得关注，以及跟单的人能否以相近的价格成交。"
-updated: "2026-12-16"
+updated: "2026-12-18"
 ---
+
+我把[研究笔记、图表和数据表整理在 GitHub 上](https://github.com/fangnster/Polymarket-Research)。历史回放和虚构的订单簿示例各有一组数据。
 
 ## 选钱包时，前视偏差是怎么来的？
 
