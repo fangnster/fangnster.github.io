@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {check} from './check-live.mjs';
+import {check,releasePaths} from './check-live.mjs';
 
 const manifest=readFileSync('dist/release.json');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -28,4 +28,27 @@ test('canonical build passes, probes are excluded from analytics',async()=>{
       'Content-Type':'text/html','Access-Control-Allow-Origin':'https://fangnster.github.io'
     }});
   });
+});
+
+test('IndexNow proof and bookkeeping use separate retries, site files remain mandatory',()=>{
+  const proof='/'+ 'a'.repeat(48)+'.txt';
+  const required=releasePaths({...files,[proof]:'x','/content-revisions.json':'y'});
+  assert(!required.includes(proof) && !required.includes('/content-revisions.json'));
+  for (const p of ['/sitemap.xml','/robots.txt','/profile.json','/figures/transfer.csv',...paths]) {
+    assert(required.includes(p),p);
+  }
+});
+
+test('GitHub must match the build after removing only the correct redirect',async()=>{
+  const legacy='https://fangnster.github.io';
+  const p='/zh/';
+  const html=readFileSync(process.env.LEGACY_DIR+p+'index.html','utf8');
+  const mock=body=>async url=>{
+    assert.equal(url.origin,legacy);
+    return new Response(body,{headers:{'Content-Type':'text/html'}});
+  };
+  await check(p,files[p],1,mock(html),legacy);
+  await assert.rejects(check(p,files[p],1,mock(html+'stale'),legacy),/different build/);
+  const wrong=html.replace('new URL(\'https://fangnster.pages.dev/zh/','new URL(\'https://fangnster.pages.dev/en/');
+  await assert.rejects(check(p,files[p],1,mock(wrong),legacy),/incorrect redirect/);
 });

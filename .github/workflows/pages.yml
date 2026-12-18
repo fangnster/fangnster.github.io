@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       urls: ${{ steps.index.outputs.urls }}
+      release: ${{ steps.package.outputs.release }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -37,17 +38,18 @@ jobs:
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
       - run: npm run check
       - run: node --test agent-stat/test.mjs
-      - name: Prepare IndexNow verification and compare page content
+      - name: Prepare optional IndexNow proof and changes
         id: index
-        run: |
-          : "${INDEXNOW_KEY:?Missing IndexNow proof}"
-          node scripts/indexnow.mjs prepare
+        continue-on-error: true
+        run: node scripts/indexnow.mjs prepare
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
       - name: Package canonical Cloudflare site and separate GitHub redirects
         id: package
-        run: node scripts/legacy.mjs
-      - run: node --test edge/site.test.mjs scripts/check-live.test.mjs
+        run: |
+          node scripts/legacy.mjs
+          echo "release=$(sha256sum dist/release.json | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - run: node --test edge/site.test.mjs scripts/check-live.test.mjs scripts/indexnow.test.mjs
         env:
           LEGACY_DIR: ${{ steps.package.outputs.dir }}
       - name: Install pinned Cloudflare CLI
@@ -74,22 +76,14 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-
-  notify:
-    needs: [build, deploy]
-    if: needs.build.outputs.urls != '' && needs.build.outputs.urls != '[]'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v6
         with:
@@ -97,7 +91,15 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 26
-      - name: Notify IndexNow of updated pages
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify GitHub Pages redirects and both live sites against this build
+        run: node scripts/check-live.mjs --both
+        env:
+          EXPECTED_RELEASE: ${{ needs.build.outputs.release }}
+      - name: Notify IndexNow of changed pages (optional)
+        if: needs.build.outputs.urls != '' && needs.build.outputs.urls != '[]'
+        continue-on-error: true
         run: node scripts/indexnow.mjs notify
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}

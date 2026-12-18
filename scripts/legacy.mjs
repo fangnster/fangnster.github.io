@@ -1,6 +1,7 @@
 // Produce two artifacts from one canonical build. Only GitHub gets redirects.
 import { cpSync, mkdirSync, mkdtempSync, appendFileSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import {redirectFor} from './redirect.mjs';
 import assert from 'node:assert/strict';
 const base='https://fangnster.pages.dev';
 const canonical='dist';
@@ -30,21 +31,7 @@ for(const url of urls) {
   const html=readFileSync(file,'utf8');
   assert(html.includes('rel="canonical" href="'+url+'"') && !html.includes('<!--legacy-->'));
   // Keep the source readable in non-rendering clients. JS runs first to retain query and fragment.
-  const redirect=`<!--legacy--><script>
-if(location.hostname==='fangnster.github.io'){
-  const dest=new URL('${url}'+location.search+location.hash);
-  try{
-    const from=new URL(document.referrer).hostname;
-    if(!dest.search && /^(?:[a-z0-9-]+\\.)*(?:linkedin\\.com|github\\.com|chatgpt\\.com|claude\\.ai|perplexity\\.ai)$/.test(from))
-      dest.searchParams.set('utm_source',from.replace(/^www\\./,''));
-  }catch{}
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),3500);
-  fetch('${url}',{method:'HEAD',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal})
-    .then(r=>{if(r.ok && r.url==='${url}' && (r.headers.get('content-type')||'').includes('text/html'))location.replace(dest.href)})
-    .catch(()=>{}).finally(()=>clearTimeout(timeout));
-}
-</script><noscript><meta http-equiv="refresh" content="0;url=${url}"></noscript><!--/legacy-->`;
+  const redirect=redirectFor(url);
   const output=html.replace('<meta charset="utf-8">','<meta charset="utf-8">'+redirect);
   assert(output.includes(redirect) && output.replace(redirect,'')===html);
   writeFileSync(file,output);
