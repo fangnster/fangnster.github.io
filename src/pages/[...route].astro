@@ -33,6 +33,8 @@ export function getStaticPaths() {
 const { lang, path } = Astro.props;
 const zh = lang === 'zh';
 const t = (en, cn) => (zh ? cn : en);
+const languageLabel = t('Simplified Chinese', 'English');
+const languageHref = route(zh ? 'en' : 'zh', path);
 const link = (p = '') => route(lang, p);
 const nav = menus[lang],
   data = person[lang],
@@ -214,9 +216,9 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
           ))}
         </nav>
         <div class="actions">
-          <a class="language" lang={zh ? 'en' : 'zh-Hans'} href={route(zh ? 'en' : 'zh', path)}>
+          <a class="language" lang="en" hreflang={zh ? 'en' : 'zh-Hans'} href={languageHref} aria-label={languageLabel}>
             <Icon name="globe" size={17} />
-            {t('中文', 'EN')}
+            <span>{languageLabel}</span>
           </a>
           <a class="contact" href={link('opportunities')} data-umami-event="contact-open">
             {nav.opportunities}
@@ -236,6 +238,10 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
                   {nav[key]}
                 </a>
               ))}
+              <a class="menu-language" lang="en" hreflang={zh ? 'en' : 'zh-Hans'} href={languageHref}>
+                <Icon name="globe" size={17} />
+                {languageLabel}
+              </a>
             </nav>
           </details>
         </div>
