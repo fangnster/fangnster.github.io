@@ -1,5 +1,34 @@
 // Curated public aggregates only. Each row supplies both the chart and the text alternatives.
 const series = {
+  teaching: {
+    en: ['Did a third generation teach better than the second?', 'AgentRSI · Experiment 284',
+      'Each dot shows the change in the learner’s score, measured in normalized cost saved per million inputs. The 95% intervals account for all nine comparisons. Three are shown here.'],
+    zh: ['第三代比第二代更会教吗？', 'AgentRSI · 第 284 轮',
+      '圆点表示接手者的得分变化，单位为每百万次输入节省的归一化成本。横线是对全部九项比较校正后的 95% 同时区间。图中选取三项。'],
+    columns: ['condition','generation_3_minus_2','simultaneous_95_low','simultaneous_95_high'],
+    rows: [
+      ['Same environment · fresh inputs','原环境 · 新输入',0.00105,-0.00619,0.00835],
+      ['New environment · original learner','新环境 · 原接手者',0.03295,-0.07413,0.13663],
+      ['New environment · local learner','新环境 · 当地接手者',0.00320,-0.00367,0.01011],
+    ],
+  },
+  tradeoff: {
+    en: ['How a change in teaching examples affected the learner', 'AgentRSI · Experiment 296',
+      'Change in mean normalized cost saved per million inputs after replacing some examples. Positive values mean better performance. A and B are two historical simulation batches.'],
+    zh: ['换掉一部分教学样本后，接手者表现如何？', 'AgentRSI · 第 296 轮',
+      '每百万次输入平均节省的归一化成本变化，正数表示表现改善。甲、乙为两批历史模拟回放。'],
+    columns: ['batch_environment_teacher','change_in_mean_savings_per_million_inputs'],
+    rows: [
+      ['A · matched · recursive','甲 · 原环境 · 递归组',-0.003806],
+      ['A · matched · fixed','甲 · 原环境 · 固定组',-0.003903],
+      ['A · transfer · recursive','甲 · 迁移 · 递归组',0.051512],
+      ['A · transfer · fixed','甲 · 迁移 · 固定组',0.055690],
+      ['B · matched · recursive','乙 · 原环境 · 递归组',-0.004216],
+      ['B · matched · fixed','乙 · 原环境 · 固定组',-0.004349],
+      ['B · transfer · recursive','乙 · 迁移 · 递归组',0.047400],
+      ['B · transfer · fixed','乙 · 迁移 · 固定组',0.045103],
+    ],
+  },
   coverage: {
     en: ['Records checked each day', 'Polymarket · 5–18 Dec 2026',
       'Every eligible record mapped to a market in all 14 checks. Each bar starts at zero. Dates are audit dates in Beijing time. The windows overlap.'],
@@ -72,6 +101,11 @@ export function figure(key,lang) {
       return {label, amount:value.toLocaleString('en-US'), detail:hi+'%', value, date:en};
     }
     const label=lang==='zh' ? zh : en;
+    if (key === 'teaching' || key === 'tradeoff') {
+      const amount=(value>0?'+':'')+value.toFixed(key==='teaching'?5:6);
+      const detail=lo==null?'':'['+lo.toFixed(5)+', '+hi.toFixed(5)+']';
+      return {label,amount,detail,value,lo,hi};
+    }
     const amount=key==='transfer' ? value+'%' : key==='budget' ? value.toFixed(5) : String(value);
     const detail=key==='transfer' && lo!=null ? '['+lo.toFixed(1)+'%, '+hi.toFixed(1)+'%]' : '';
     return {label,amount,detail,value,lo,hi};

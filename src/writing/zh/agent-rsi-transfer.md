@@ -34,3 +34,5 @@ updated: "2026-12-18"
 这是 AgentRSI 第 283 轮模拟实验。我以 768 对环境为单位重抽样 50,000 次，对四个保留比例的区间做了多重比较校正。编程智能体能否靠修改自己的学习规则，在陌生代码库上取得进步，仍是另一个有待检验的问题。
 
 [GitHub 上的实验 283](https://github.com/fangnster/AgentRSI/tree/main/experiments/283) 收录了图表，并把更换教学条件和更换环境的结果分成两张数据表。
+
+后续实验里，我分别检验了[反馈数量相同，下一代是否更会教](/zh/notes/agent-rsi-teaching/)和[更换样本对原环境和新环境的不同影响](/zh/notes/agent-rsi-tradeoff/)。

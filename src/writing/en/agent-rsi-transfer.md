@@ -34,3 +34,5 @@ When I moved both histories to a different environment and used its local learne
 I resampled 768 pairs of environments 50,000 times and adjusted the four retention intervals for multiple comparisons. These are simulation results from AgentRSI experiment 283. They leave open whether a coding agent can improve its own learning rule on unfamiliar repositories.
 
 [Experiment 283 on GitHub](https://github.com/fangnster/AgentRSI/tree/main/experiments/283) includes the chart and separate tables for changes to teaching conditions and changes to the environment.
+
+I followed up by [equalizing feedback across teachers](/notes/agent-rsi-teaching/) and [testing the cost of transfer in the original environment](/notes/agent-rsi-tradeoff/).

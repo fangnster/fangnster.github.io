@@ -16,7 +16,7 @@ Give an agent enough attempts at the same bug and it may eventually find a fix. 
 
 Suppose an agent finds the problem by writing a small test that reproduces it. It could make that the first step in its repair routine. A harder question is how to decide which lessons to keep. Letting the agent revise that decision process is the part of recursive self-improvement I study.
 
-[AgentRSI research materials on GitHub](https://github.com/fangnster/AgentRSI) include both studies, the aggregate data behind the figures, and the proposed evaluation for coding agents.
+[AgentRSI research materials on GitHub](https://github.com/fangnster/AgentRSI) include the simulation studies, the aggregate data behind the figures, and the proposed evaluation for coding agents.
 
 ## How can I tell whether a coding agent has improved?
 
@@ -35,3 +35,7 @@ The framework records what changed between versions. I’ve reserved a set of ta
 ## Can I trust the result of a short trial?
 
 To isolate how an agent chooses which experience to keep, I used simulated facility coverage problems. In one experiment I [set aside some feedback for a trial](/notes/agent-rsi-feedback-budget/). In another I held an earlier choice fixed and [changed the teaching examples](/notes/agent-rsi-transfer/). Both give me reasons to be cautious about picking a winner after a brief trial. Transfer to unfamiliar code still needs its own test.
+
+## Does a better learner make a better teacher?
+
+I let successive generations choose practice problems for the same learner. [With equal feedback budgets](/notes/agent-rsi-teaching/), better individual performance did not consistently translate into better teaching. [Replacing some practice examples](/notes/agent-rsi-tradeoff/) helped the learner in a new environment at a cost in the original one.

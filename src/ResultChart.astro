@@ -2,11 +2,15 @@
 import { site } from './data/site.js';
 const { chart, lang } = Astro.props;
 const zh = lang === 'zh';
-const interval = chart.key === 'transfer';
+const interval = ['transfer','teaching'].includes(chart.key);
+const signed = chart.key === 'tradeoff';
 const events = chart.key === 'events';
 const coverage = chart.key === 'coverage';
 const peak = coverage ? Math.max(...chart.rows.map(row => row.value)) : 0;
-const pct = (v:number) => ((v+10)/115*100)+'%';
+const [min,max,ticks] = chart.key === 'teaching' ? [-0.09,0.15,[-0.06,0,0.06,0.12]] as const
+  : signed ? [-0.01,0.06,[0,0.02,0.04]] as const : [-10,105,[0,25,50,75,100]] as const;
+const width = (v:number) => v/(max-min)*100+'%';
+const pct = (v:number) => width(v-min);
 ---
 <figure>
   <div class="kicker">{chart.source}</div>
@@ -35,8 +39,13 @@ const pct = (v:number) => ((v+10)/115*100)+'%';
       {interval ? (
         <div class="scale" aria-hidden="true">
           <i class="zero" style={{left:pct(0)}}></i>
-          {row.lo != null && <i class="range" style={{left:pct(row.lo),width:((row.hi-row.lo)/115*100)+'%'}}></i>}
+          {row.lo != null && <i class="range" style={{left:pct(row.lo),width:width(row.hi-row.lo)}}></i>}
           <i class="point" style={{left:pct(row.value)}}></i>
+        </div>
+      ) : signed ? (
+        <div class="scale" aria-hidden="true">
+          <i class="zero" style={{left:pct(0)}}></i>
+          <i class="delta" style={{left:pct(Math.min(row.value,0)),width:width(Math.abs(row.value)),background:row.value<0?'#a54c25':'var(--blue)'}}></i>
         </div>
       ) : events ? (
         <div class="units" aria-hidden="true">
@@ -47,8 +56,8 @@ const pct = (v:number) => ((v+10)/115*100)+'%';
       )}
     </div>
   ))}
-  {interval && <div class="ticks" aria-hidden="true">
-    {[0,25,50,75,100].map(n=><span style={{left:pct(n)}}>{n}%</span>)}
+  {(interval || signed) && <div class="ticks" aria-hidden="true">
+    {ticks.map(n=><span style={{left:pct(n)}}>{n}{chart.key==='transfer'?'%':''}</span>)}
   </div>}
   {events && <div class="legend">
     <span>{zh?'其他成交':'Other fills'}</span>
@@ -79,6 +88,7 @@ const pct = (v:number) => ((v+10)/115*100)+'%';
   .scale {height:2px;margin:13px 0 24px;}
   .scale i {display:block;position:absolute;top:50%;transform:translateY(-50%);}
   .zero {height:20px;width:1px;background:#354760;}
+  .delta {height:10px;}
   .range {height:4px;background:#7699de;}
   .point {width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--blue);}
   .ticks {position:relative;height:16px;color:var(--text);font-size:11px;}

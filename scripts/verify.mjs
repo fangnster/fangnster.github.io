@@ -71,6 +71,12 @@ for (const url of urls) {
   const eventCount = name => html.split('data-umami-event="' + name + '"').length - 1;
   if (enPath === '/projects/applymentor/') {
     assert.equal(eventCount('demo-recruiter'), 1);
+    assert.equal(eventCount('open-recruiter'), 1);
+    assert.equal(eventCount('open-job-seeker'), 1);
+    const locale = zh ? 'zh' : 'en';
+    for (const url of ['ApplyMentor.html?lang='+locale, '?lang='+locale+'#/web-recruit']) {
+      assert(html.includes('href="https://fangnster.github.io/applymentor/'+url+'"'));
+    }
     assert.equal(eventCount('demo-job-seeker'), 1);
   }
   if (enPath === '/projects/solonai/') assert.equal(eventCount('preview-solonai'), 1);
