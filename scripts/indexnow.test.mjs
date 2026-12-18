@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {notify,optionalIndexNow,reconcile} from './indexnow.mjs';
+import {createHash} from 'node:crypto';
+import {notify,optionalIndexNow,reconcile,weeklyCheck} from './indexnow.mjs';
 
 const key='a'.repeat(48);
 const urls=['https://fangnster.pages.dev/notes/'];
@@ -64,6 +65,49 @@ test('no key, failed preparation and empty change list leave publishing intact',
 const home='https://fangnster.pages.dev/';
 const a='1'.repeat(64), b='2'.repeat(64), c='3'.repeat(64);
 const baseline={[home]:a,[urls[0]]:a};
+
+function live(pages, fault='') {
+  const data=JSON.stringify(pages);
+  const files={'/':a,'/notes/':a,'/content-revisions.json':createHash('sha256').update(data).digest('hex')};
+  if(fault==='missing') delete files['/notes/'];
+  return async (url,opts)=>{
+    assert.equal(opts.headers.DNT,'1');
+    assert.equal(new URL(url).searchParams.get('preview'),'1');
+    assert.equal(opts.redirect,'error');
+    if(url.startsWith('https://fangnster.github.io/') && fault==='mirror')return new Response('{}');
+    if(url.includes('release.json')) return Response.json(files);
+    return new Response(fault==='stale' ? data+' ' : data);
+  };
+}
+
+test('Friday retries a missed page without publishing, then stays quiet',async()=>{
+  let accepted=baseline, saves=0;
+  const current={...baseline,[urls[0]]:b};
+  const calls=[];
+  const opts={load:live(current),restore:()=>accepted,log:skip,
+    submit:list=>{ calls.push(list); if(calls.length===1)throw Error('retry exhausted'); },
+    save:json=>{accepted=JSON.parse(json);saves++;}};
+  await assert.rejects(weeklyCheck(key,opts),/retry exhausted/);
+  assert.equal(saves,0);
+  await weeklyCheck(key,opts);
+  await weeklyCheck(key,opts);
+  assert.deepEqual(calls,[urls,urls]);
+  assert.deepEqual(accepted,current);
+  assert.equal(saves,2);
+});
+
+test('Friday never posts if sites differ, revisions are stale or history is unavailable',async()=>{
+  for(const fault of ['mirror','stale','missing','unreadable','absent']) {
+    let writes=0;
+    const restore=()=>{
+      if(fault==='unreadable') throw Error('transient API error');
+      return fault==='absent'?{}:{...baseline,[urls[0]]:b};
+    };
+    await assert.rejects(weeklyCheck(key,{load:live(baseline,fault),restore,
+      submit:()=>writes++,save:()=>writes++,log:skip}));
+    assert.equal(writes,0);
+  }
+});
 for (const code of [200,202]) {
   test('six failed attempts carry forward until HTTP '+code+', then no duplicate POST',async()=>{
     let accepted=baseline;

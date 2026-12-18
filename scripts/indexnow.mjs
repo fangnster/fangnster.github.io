@@ -93,8 +93,9 @@ export function lastAccepted() {
   if (!latest) return {};
   const id = String(latest.workflow_run.id);
   const run = api('runs/'+id);
-  if (run.path!=='.github/workflows/pages.yml' || !['push','workflow_dispatch'].includes(run.event)
-      || run.head_repository?.full_name!==repo || run.head_branch!=='main') {
+  const publish = run.path==='.github/workflows/pages.yml' && ['push','workflow_dispatch'].includes(run.event);
+  const weekly = run.path==='.github/workflows/indexnow.yml' && ['schedule','workflow_dispatch'].includes(run.event);
+  if (!(publish || weekly) || run.head_repository?.full_name!==repo || run.head_branch!=='main') {
     throw Error('Unexpected IndexNow artifact source');
   }
   const dir = mkdtempSync(join(process.env.RUNNER_TEMP,'previous-indexnow-'));
@@ -117,12 +118,46 @@ export async function reconcile(current, restore, submit, save, log=report) {
   save(current);
 }
 
+function saveAccepted(current) {
+  writeFileSync(join(process.env.RUNNER_TEMP,'accepted.json'),current);
+  appendFileSync(process.env.GITHUB_OUTPUT,'accepted=true\n');
+}
+
 function submitPending(proofKey) {
   return reconcile(process.env.CURRENT_REVISIONS, lastAccepted,
-    urls=>notify(urls,proofKey), current=>{
-      writeFileSync(join(process.env.RUNNER_TEMP,'accepted.json'),current);
-      appendFileSync(process.env.GITHUB_OUTPUT,'accepted=true\n');
-    });
+    urls=>notify(urls,proofKey), saveAccepted);
+}
+
+// The weekly job has no build directory. Only use a revision map authenticated
+// by matching live release manifests, never data from an unpublished checkout.
+export async function liveRevisions(load=fetch) {
+  const read = async (origin,file)=>{
+    const response = await load(origin+'/'+file+'?preview=1&check='+Date.now(),
+      {...options(),headers:{DNT:'1'}});
+    if (response.status!==200) throw Error('Live manifest unavailable');
+    return response.text();
+  };
+  const [release, mirror] = await Promise.all(
+    [base,'https://fangnster.github.io'].map(origin=>read(origin,'release.json')));
+  if (release!==mirror) throw Error('Site versions differ');
+  const files = JSON.parse(release);
+  const current = await read(base,manifest);
+  if (createHash('sha256').update(current).digest('hex')!==files['/'+manifest]) {
+    throw Error('Stale revision map');
+  }
+  for (const url of Object.keys(parseRevisions(current))) {
+    if (!files[new URL(url).pathname]) throw Error('Page outside release');
+  }
+  return current;
+}
+
+export async function weeklyCheck(proofKey, {load=fetch, restore=lastAccepted,
+    submit=urls=>notify(urls,proofKey), save=saveAccepted, log=report}={}) {
+  const current = await liveRevisions(load);
+  // A temporary lookup failure is not evidence that the whole site is pending.
+  const previous = restore();
+  if (!Object.keys(previous).length) throw Error('No accepted history available');
+  return reconcile(current,()=>previous,submit,save,log);
 }
 
 export async function notify(urlList, proofKey, load=fetch, pause=wait, log=report) {
@@ -155,12 +190,13 @@ export async function optionalIndexNow(action, proofKey, operation, log=report) 
   catch (error) {
     const detail = /^IndexNow (verification|submission) attempt /.test(error.message)
       ? error.message : 'IndexNow '+action+' was unsuccessful';
-    log(detail+'. Pending pages will be retried on the next verified release.',true);
+    log(detail+'. Pending pages will be retried on Friday or at the next verified release.',true);
   }
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const action=process.argv[2];
-  if (!['prepare','notify'].includes(action)) throw Error('Expected prepare or notify');
-  await optionalIndexNow(action,key,action==='prepare' ? prepare : submitPending);
+  const operations = {prepare,notify:submitPending,weekly:weeklyCheck};
+  if (!Object.hasOwn(operations, action)) throw Error('Expected prepare, notify or weekly');
+  await optionalIndexNow(action,key,operations[action]);
 }

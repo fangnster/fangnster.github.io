@@ -1,0 +1,42 @@
+name: Friday IndexNow check
+on:
+  schedule:
+    - cron: '37 10 * * 5' # Friday 18:37 Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+# Wait behind a running release without displacing a queued publication.
+concurrency:
+  group: pages
+  queue: max
+
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - name: Compare the live sites with the last accepted IndexNow record
+        id: indexnow
+        run: node scripts/indexnow.mjs weekly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+      - name: Preserve the accepted record for future checks and releases
+        if: steps.indexnow.outputs.accepted == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: indexnow-accepted-v1
+          path: ${{ runner.temp }}/accepted.json
+          overwrite: true
+          if-no-files-found: error
