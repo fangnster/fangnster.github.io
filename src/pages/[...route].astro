@@ -97,8 +97,14 @@ const groups = [
   },
 ];
 const descriptions = {
-  home: name + ' · ' + data.intro,
-  about: data.bio,
+  home: t(
+    'Ning Fang is an AI researcher and architect with 20+ years in technology. Explore his work on AI agents, recursive self-improvement and financial decisions.',
+    '方宁，AI 研究员与架构师，拥有 20 多年研发经验。了解信贷审查智能体、银行间资金交易、智能体递归自我改进和预测市场研究。',
+  ),
+  about: t(
+    'Explore Ning Fang’s work in enterprise AI architecture, banking and investment research, from credit review agents to AgentRSI and Polymarket Research.',
+    '了解方宁在企业 AI 架构、团队管理与金融科技领域的经验，以及从语义搜索、信贷审查到 AgentRSI 和 Polymarket 的研究与项目。',
+  ),
   research: t(
     'My work on banking AI, recursive self-improvement and prediction markets keeps bringing me back to one question. What could we have known at the moment we had to decide?',
     '从银行智能体、递归自我改进到预测市场，我都习惯把时间往回拨一点。回到评审人落笔、智能体改代码、交易员下单的那一刻，看看当时手里有哪些线索。',
@@ -256,10 +262,15 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
                 alt={t('Ning Fang', '方宁')} fetchpriority="high" />
               {t('AI Researcher · AI Architect · FinTech', 'AI 研究员 · AI 架构师 · 金融科技')}
             </div>
-            <h1>
-              {name} <em>{t('PhD', '博士')}</em>
-            </h1>
-            <p>{t('I study how AI agents learn and make decisions. At CCB FinTech, I led the design of a production credit review agent and the firm’s work on a national study of interbank trading.', '我研究 AI 智能体如何学习和决策。在建信金科，我主导设计了已上线的信贷审查智能体，并带队参与国家级银行间资金交易研究项目。')}</p>
+            <h1>{name}</h1>
+            <p>{t(
+              'I’ve spent over 20 years in AI research, software engineering and enterprise architecture. I led the design of a credit review agent now in production. I also led a team studying AI for interbank trading as part of a national research project.',
+              '我有 20 多年人工智能研究、软件工程和企业级系统架构经验。我主导设计了已投入生产的信贷审查智能体，并带队参与国家级金融市场人工智能研究项目。',
+            )}</p>
+            <p style="margin-top: 0.7em">{t(
+              'Today I study how AI agents learn from experience, improve their own methods and make decisions under uncertainty.',
+              '我目前研究智能体如何从经验中学习、实现递归自我改进，以及如何在不确定的环境下做决策。',
+            )}</p>
             <div class="direct">
               <a href={person.github} rel="me">
                 <Icon name="github" size={20} />
@@ -291,7 +302,26 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
             {name}
           </div>
           <h1>{heading}</h1>
-          <p>{description}</p>
+          {path === 'about' ? (
+            <Fragment>
+              <p>{t(
+                'I’m Ning Fang, an AI researcher and architect. For more than 20 years, I’ve combined applied research with enterprise software design and led large engineering teams in financial technology.',
+                '我是方宁，一名人工智能研究者和系统架构师。过去 20 多年里，我一直从事应用研究和企业软件架构设计，也曾带领大型研发团队建设金融科技系统。',
+              )}</p>
+              <p style="margin-top: 0.8em">{t(
+                'I began by studying how people use context to understand text. That work led me to semantic search, recommendation systems and knowledge graphs. In finance, I’ve led teams building AI systems for credit review, investment research, wealth management and trading.',
+                '我最早研究人如何借助语境理解文本，后来将研究拓展到语义搜索、推荐系统和知识图谱。在金融领域，我带队开发了用于信贷审查、量化投研、财富管理和金融市场交易的智能系统。',
+              )}</p>
+              <p style="margin-top: 0.8em">{t(
+                'How can an agent learn from experience? How do we tell genuine improvement from overfitting? And how can agents make reliable decisions when the outcome is uncertain?',
+                '智能体如何从经验中持续改进？怎样区分真正的能力提升与过拟合？面对不确定性，智能体如何做出可靠的决策？',
+              )}</p>
+              <p style="margin-top: 0.8em">{t(
+                'In AgentRSI, I test whether improvements carry over to unfamiliar tasks. In Polymarket Research, I replay trades using only information available at the time of each decision. I also develop open-source tools for auditing, Web3 finance and AI agent infrastructure.',
+                '在 AgentRSI 中，我检验智能体学到的方法能否迁移到陌生任务。在 Polymarket Research 中，我只用决策当时可获得的信息回放交易。我也在开发面向审计、Web3 金融和智能体基础设施的开源工具。',
+              )}</p>
+            </Fragment>
+          ) : <p>{description}</p>}
           {path === 'publications' && (
             <div class="jump" aria-label={t('Sections', '成果分类')}>
               {groups.map((group) => (
@@ -379,7 +409,7 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
           </a>
           <a class="row" href={link('about')}>
             <h3>{t('Interbank trading', '银行间资金交易')}</h3>
-            <p>{t('In research with Fudan and Zhejiang universities, AI tracked intent during negotiations and drafted replies for traders to review.', '与复旦大学、浙江大学合作研究如何在多轮询报价中识别交易意图，生成供交易员审核的回复建议。')}</p>
+            <p>{t('In a national research project, we tracked changes in borrowing terms across messages and drafted replies for traders to review.', '在国家级科研项目中，研究如何跟踪多轮询报价中金额和期限的变化，生成供交易员审核的回复建议。')}</p>
             <small>2023–2025</small><Icon />
           </a>
         </section>
@@ -551,7 +581,10 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
             {data.work.map((entry) => (
               <section>
                 <h3>{entry.title}</h3>
-                <p>{entry.description}</p>
+                <p>{entry.title === person[lang].work[1].title ? t(
+                  'From 2023 to 2025, I led an engineering team on a national research project in interbank trading. Our system tracked changes in loan amounts and terms across a conversation and drafted replies for traders to review.',
+                  '2023 至 2025 年，我带领工程团队参与国家级银行间资金交易研究项目。交易双方在多轮磋商中调整借款金额和期限时，系统会跟踪这些变化，拟出回复供交易员审核。',
+                ) : entry.description}</p>
                 {entry.patent && (
                   <a class="patent-ref" href={link('publications') + '#' + entry.patent}>
                     {t('Patent', '专利')} {entry.patent}
@@ -577,9 +610,13 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
           </div>
           <h2>{t('Postdoctoral research', '博士后研究')}</h2>
           <div>
-            {person.researchPosts.map((r) => (
+            {person.researchPosts.map((r, i) => (
               <section>
-                <h3>{r[zh ? 1 : 0]}</h3>
+                <h3>{[
+                  t('Semantic Search & Information Retrieval', '语义搜索与信息检索'),
+                  t('Computational Economics & Decision Models', '计算经济学与决策模型'),
+                  t('Graph-Based Web Security', '基于图模型的网络安全研究'),
+                ][i]}</h3>
                 <p>{r[zh ? 3 : 2]}</p>
               </section>
             ))}
@@ -598,8 +635,8 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
           <h2>{t('Professional service', '学术活动')}</h2>
           <p>
             {t(
-              'I have served on the executive committee of the China Computer Federation’s digital finance group and reviewed financial AI projects. I also contributed to guidelines for banking AI, covering model monitoring, compliance checks and deployment.',
-              '我曾担任中国计算机学会数字金融分会执行委员，参与金融 AI 项目评审，并参与编写银行 AI 应用规范，涵盖模型监控、合规检查与上线管理。',
+              'I have served on a digital finance executive committee and reviewed financial AI projects. I also contributed to guidelines for banking AI, covering model monitoring, compliance checks and deployment.',
+              '我曾担任数字金融专业委员会执行委员，参与金融 AI 项目评审，并参与编写银行 AI 应用规范，涵盖模型监控、合规检查与上线管理。',
             )}
           </p>
         </section>
