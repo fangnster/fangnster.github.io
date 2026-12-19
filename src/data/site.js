@@ -80,7 +80,7 @@ export function expertise(lang) {
     }
     if (item.record) {
       const p = papers.find(p => p.code === item.record || p.url === 'https://doi.org/' + item.record);
-      links.push({ type: p.type, title: p.code || 'WWW Companion 2025', url: p.url });
+      links.push({ type: p.type, title: p.code || p.title, url: p.url });
     }
     return { id: item.id, skill, description, links };
   });

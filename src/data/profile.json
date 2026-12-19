@@ -42,7 +42,7 @@
     "work": [
       {
         "title": "Credit review in banking",
-        "description": "I led the design of a credit review agent that went into production at a bank. A reviewer can pick a supplier mentioned in a draft report, trace its relationship to the borrower through a knowledge graph and check the original documents against lending policy."
+        "description": "I designed the architecture and workflow for a credit review agent. A reviewer can pick a supplier mentioned in a draft report, trace its relationship to the borrower through a knowledge graph and check the original documents against lending policy."
       },
       {
         "title": "Interbank funding negotiations",
@@ -99,7 +99,7 @@
     "work": [
       {
         "title": "银行信用评审",
-        "description": "我主导设计的信用评审智能体已经在银行投入使用。评审人看到报告里提到的供应商，可以沿着产业链知识图谱查到企业之间的关系和原始材料，再对照信贷政策核实报告里的判断。"
+        "description": "我负责信用评审智能体的架构与流程设计。评审人看到报告里提到的供应商，可以沿着产业链知识图谱查到企业之间的关系和原始材料，再对照信贷政策核实报告里的判断。"
       },
       {
         "title": "银行间资金交易",
