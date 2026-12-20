@@ -1,3 +1,4 @@
+import { readingReport } from './reading-report.mjs';
 import { agents, feeds, maxAge } from './providers.mjs';
 const labels = {profile:'个人资料', 'ai-agents':'AI 智能体', 'agent-rsi':'AgentRSI', polymarket:'Polymarket', applymentor:'千里策', solonai:'SolonAI', 'audit-ai':'AuditAI', skillseal:'SkillSeal',
   'agent-rsi-transfer':'AgentRSI · 迁移实验', 'agent-rsi-feedback-budget':'AgentRSI · 反馈预算',
@@ -17,7 +18,7 @@ p{margin:6px 0 18px;color:#526364;font-size:14px}
 .metrics b{display:block;font:40px Georgia;color:#08665d;font-variant-numeric:tabular-nums}
 .metrics div:nth-child(n+3) b{color:#6c6358}
 .pair{align-items:start;gap:36px;margin:30px 0}section{min-width:0;flex:1 1 345px}
-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;margin-bottom:20px}.scroll table{min-width:540px}.scroll th{white-space:nowrap}.scroll td:first-child{min-width:115px}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{border-bottom:1px solid #d9dfd9;padding:8px 0;text-align:right}th{color:#697476;font-size:13px;font-weight:500}
 td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}small{color:#647573;display:block}td:nth-child(2){color:#046258;font-weight:bold}
 aside{border-left:3px solid #bf7039;padding-left:14px}footer{border-top:1px solid #b7c6bf;margin-top:30px;padding-top:18px}
@@ -27,6 +28,7 @@ export async function dashboard(db,period,now=Date.now()) {
   const days=['1','7','30','90'].includes(period)?Number(period):30;
   const date=(back)=>new Date(now+8*3600000-back*86400000).toISOString().slice(0,10);
   const {results:all}=await db.prepare('SELECT * FROM daily WHERE day BETWEEN ? AND ? ORDER BY day DESC').bind(date(days-1),date(0)).all();
+  const {results:signals}=await db.prepare('SELECT resource, network, signal, SUM(hits) AS hits FROM traffic WHERE day BETWEEN ? AND ? GROUP BY resource, network, signal').bind(date(days-1),date(0)).all();
   const {results:cache}=await db.prepare('SELECT name,fetched FROM cache').all();
   const current=cache.filter(x=>Object.hasOwn(feeds,x.name) && now>=x.fetched && now-x.fetched < maxAge(x.name)).length;
   const sum=rows=>rows.reduce((n,r)=>n+r.hits,0);
@@ -47,9 +49,10 @@ export async function dashboard(db,period,now=Date.now()) {
   };
   return `<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资料访问统计 · 方宁</title><style>${styles}</style>
   <header><strong>Ning Fang / Research</strong><nav>${[1,7,30,90].map(d=>'<a href="?days='+d+'" '+(d===days?'aria-current="page"':'')+'>'+(d===1?'今天':d+' 天')+'</a>').join('')}</nav></header>
-  <main><h1>搜索爬虫与 AI 访问</h1><p>${date(days-1)} 至 ${date(0)} · 北京时间 · 私人报表</p>
+  <main><h1>网站阅读、搜索与 AI 访问</h1><p>${date(days-1)} 至 ${date(0)} · 北京时间 · 私人报表</p>
   <div class="metrics">${[verified,claimed,unknown,sum(rows)].map((v,i)=>'<div>'+title[i]+'<b>'+v+'</b></div>').join('')}</div>
-  <aside>统计 Cloudflare 主站成功返回的网页与资料接口请求。旧网址未跳转的请求不在此列。浏览器互动请看 <a href="https://cloud.umami.is/analytics/us/websites/f6f8e790-92b0-41f5-8f1c-1f88ae2f6e3b/events?date=7day">Umami 互动记录</a>。两边无法逐人对应。</aside>
+  <aside>统计 Cloudflare 主站成功返回的网页与资料接口请求。旧网址未跳转的请求不在此列。来源和点击另见 <a href="https://cloud.umami.is/analytics/us/websites/f6f8e790-92b0-41f5-8f1c-1f88ae2f6e3b/events?date=7day">Umami 互动记录</a>。两边无法逐人对应。</aside>
+  ${readingReport(signals)}
   <div class="pair"><section><h2>按请求用途</h2>${table(categories,'category','类别',k=>k,false,grouped)}
   <p>用途根据请求标识推断。Googlebot 和 bingbot 从 2026 年 12 月 17 日起单列，历史未知记录保留原分类。</p></section>
   <section><h2>如何看网页浏览</h2>
@@ -66,6 +69,6 @@ export async function dashboard(db,period,now=Date.now()) {
   <h2>按日记录</h2>${table(Array.from({length:days},(_,i)=>date(i)).filter(d=>d===date(0)||rows.some(r=>r.day===d)),'day','日期',d=>d)}
   <footer><strong>如何读这份报表</strong>
   <p>已核验表示请求标识和厂商公布的网络地址范围相符。仅声明表示标识匹配但地址未获核验。普通浏览器、未标明身份的助手和其他流量都归入来源不明。计数不能代表人数、引用次数或招聘意向。</p>
-  <p>有效网段清单 ${current} / ${Object.keys(feeds).length} · 已排除 ${sum(all)-sum(rows)} 次测试。只保存日期、资料类别、服务标识、核验结果与次数。</p>
+  <p>有效网段清单 ${current} / ${Object.keys(feeds).length} · 已排除 ${sum(all)-sum(rows)} 次测试。只汇总日期、公开页面、网络类别、访问类型和行为计数。不保存原始 IP 或个人轨迹。</p>
   <a href="https://cloud.umami.is/analytics/us/websites/f6f8e790-92b0-41f5-8f1c-1f88ae2f6e3b">查看 Umami 网站来源和点击</a></footer></main></html>`;
 }

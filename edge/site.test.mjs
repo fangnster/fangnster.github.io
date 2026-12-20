@@ -52,5 +52,44 @@ test('only canonical HTML GET requests count and ApplyMentor stays independent',
   assert.equal(await (await call('/new-page/?preview=1')).text(),'OK');
   await Promise.all(work);
   assert.equal(external.mock.callCount(),0,'Page loads must not fetch remote releases');
-  assert.deepEqual(saved.map(r=>r.slice(1)),[['page:/zh/','Claude-User','claimed']]);
+  assert.deepEqual(saved.map(r=>r.slice(1)),[['page:/zh/','Claude-User','claimed'],['page:/zh/','unknown','claimed']]);
+});
+
+test('the deployed page list and analytics opt-out protect both tracking paths',()=>{
+  const wrapper=readFileSync('dist/_worker.js','utf8');
+  const paths=JSON.parse(wrapper.match(/const paths=new Set\((\[.*\])\)/)[1]);
+  assert.deepEqual(paths.sort(),[...read('/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map(m=>new URL(m[1]).pathname).sort());
+  const source=readFileSync('src/pages/[...route].astro','utf8');
+  const guard=source.match(/<script is:inline>\s*(window.allowAnalytics[\s\S]+?)<\/script>/)[1];
+  for(const reason of ['normal','preview','cookie','dnt','gpc','local','legacy']) {
+    const window={localStorage:{getItem:()=>reason==='local'?'1':null}};
+    runInNewContext(guard,{window,URLSearchParams,location:{
+      hostname:new URL(reason==='legacy'?old:site).hostname,search:reason==='preview'?'?preview=1':''},
+      navigator:{doNotTrack:reason==='dnt'?'1':'0',globalPrivacyControl:reason==='gpc'},
+      document:{cookie:reason==='cookie'?'a=1; site_optout=1':''}});
+    assert.equal(window.allowAnalytics(),reason==='normal');
+    assert.equal(window.filterAnalytics('event','ok'),reason==='normal'?'ok':false);
+  }
+});
+
+test('reading counters only accept fixed signals for public pages from this origin',async()=>{
+  const saved=[];
+  const DB={prepare:()=>({bind:(...args)=>({run:async()=>saved.push(args)})})};
+  async function post(body,headers={},suffix=''){
+    const req=new Request(site+'/_read'+suffix,{method:'POST',body,headers:{origin:site,
+      'content-length':String(body.length),'cf-connecting-ip':'192.0.2.168','user-agent':'TestBrowser',...headers}});
+    req.cf={asOrganization:'Amazon.com, Inc.'};
+    return (await serve(req,{DB},{},new Set(['/','/zh/']))).status;
+  }
+  for (const body of ['/private/|t5','/|ai','/|verified','/|engaged|foo','/?id=1|d25'])
+    assert.equal(await post(body),400);
+  assert.equal(await post('/|open',{origin:'https://example.com'}),403);
+  assert.equal(await post('/|open',{'content-length':'9999'}),400);
+  await post('/|open',{},'?preview=1');
+  for (const headers of [{DNT:'1'},{'Sec-GPC':'1'},{cookie:'site_optout=1'},{'User-Agent':'HeadlessChrome'}])
+    await post('/|engaged',headers);
+  assert.equal(saved.length,0);
+  assert.equal(await post('/zh/|t15'),204);
+  assert.deepEqual(saved.map(r=>r.slice(1)),[['page:/zh/','hosting','t15']]);
 });

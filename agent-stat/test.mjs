@@ -72,7 +72,7 @@ test('referral tracking emits a fixed label only and ignores internal, unknown a
   const events=[];
   const visit=(referrer,search='',doNotTrack='0')=>runInNewContext(js,{
     document:{referrer}, location:{hostname:'fangnster.github.io',search}, URL,URLSearchParams,
-    navigator:{doNotTrack},window:{umami:{track:(name,{source})=>events.push([name,source])}},
+    navigator:{doNotTrack},window:{allowAnalytics:()=>doNotTrack!=='1',umami:{track:(name,{source})=>events.push([name,source])}},
   });
   visit('https://claude.ai/chat/redacted');
   visit('','?utm_source=chatgpt.com&unrelated=private');
@@ -117,13 +117,15 @@ test('visible time and trusted input are required, automation and opt-out remain
   const {runInNewContext}=await import('node:vm');
   const js=readFileSync(new URL('../public/ai-referrals.js',import.meta.url),'utf8');
   function page(userAgent='Chrome',off=false,webdriver=false){
-    const events=[], handlers={};
+    const events=[], counters=[], handlers={};
     let t=0, due, cb;
-    const document={referrer:'',visibilityState:'visible',addEventListener:(k,f)=>handlers[k]=f,removeEventListener:k=>delete handlers[k]};
-    runInNewContext(js,{document,navigator:{userAgent,webdriver},location:{hostname:'example.org',search:''},URL,URLSearchParams,
+    const document={scrollingElement:{scrollTop:0,scrollHeight:1500,clientHeight:500},referrer:'',visibilityState:'visible',addEventListener:(k,f)=>handlers[k]=f,removeEventListener:k=>delete handlers[k]};
+    runInNewContext(js,{document,navigator:{userAgent,webdriver},location:{hostname:'example.org',pathname:'/',search:'?secret=never'},URL,URLSearchParams,
+      fetch:async(path,opts)=>counters.push([path,opts.body,opts.referrerPolicy]),
       performance:{now:()=>t},setTimeout:(f,ms)=>{due=t+ms;cb=f},clearTimeout:()=>{due=undefined},
-      window:{localStorage:{getItem:()=>off?'1':null},umami:{track:(name,data)=>events.push([name,data?.group])}}});
-    return {events,input:(isTrusted=true)=>handlers.wheel?.({isTrusted}),advance:n=>{t+=n;if(t>=due){due=undefined;cb()}},
+      window:{allowAnalytics:()=>!off,umami:{track:(name,data)=>events.push([name,data?.group])}}});
+    return {events,counters,scroll:top=>{document.scrollingElement.scrollTop=top;handlers.scroll?.();},
+      input:(isTrusted=true)=>handlers.wheel?.({isTrusted}),advance:n=>{t+=n;if(t>=due){due=undefined;cb()}},
       show:v=>{document.visibilityState=v?'visible':'hidden';handlers.visibilitychange?.()}};
   }
   const p=page();
@@ -131,14 +133,52 @@ test('visible time and trusted input are required, automation and opt-out remain
   assert.deepEqual(p.events,[]);
   p.advance(1);p.input();p.advance(20000);
   assert.deepEqual(p.events,[['engaged-page',undefined]]);
+  p.scroll(249);p.scroll(250);p.scroll(900);p.scroll(100);p.scroll(950);
+  p.show(false);p.advance(60000);
+  assert.equal(p.counters.length,8);
+  p.show(true);p.advance(30000);p.show(false);p.show(true);p.advance(100000);
+  assert.deepEqual(p.counters,['open','t5','engaged','t15','t30','d25','d50','d90','t60']
+    .map(signal=>['/_read','/|'+signal,'origin']));
   const idle=page();idle.advance(20000);idle.input(false);assert.deepEqual(idle.events,[]);
   idle.input();assert.equal(idle.events.length,1);
   for(const [ua,type] of [['Googlebot','search'],['Claude-Agent','assistant'],['OAI-SearchBot','ai-search'],['ClaudeBot','model'],['HeadlessChrome','automation']]){
     const b=page(ua);b.input();b.advance(12000);
     assert.deepEqual(b.events,[['automation-signal',type]]);
+    assert.deepEqual(b.counters,[['/_read','/|auto','origin']]);
   }
   assert.deepEqual(page('Chrome',false,true).events,[['automation-signal','automation']]);
   for(const ua of ['Chrome','Claude-Agent']){
     const off=page(ua,true);off.input();off.advance(15000);assert.deepEqual(off.events,[]);
+    assert.deepEqual(off.counters,[]);
   }
+});
+
+test('private report separates broad network hints, verified agents and reading without personal records',async()=>{
+  const {countRequest,network,reading}=await import('./traffic.mjs');
+  const {dashboard}=await import('./report.mjs');
+  assert.equal(network({asOrganization:'Example Mobile'}),'mobile');
+  assert.equal(network({asOrganization:'Example Fiber Broadband'}),'access');
+  assert.equal(network({asOrganization:'Unlisted Telecom'}),'unknown');
+  assert.equal(network(), 'unknown');
+  const path='/research/agent-rsi/';
+  const req=(ua,body)=>{
+    const h=headers(ua,'192.0.2.31');
+    h.set('origin','https://fangnster.pages.dev');
+    if(body)h.set('content-length',String(body.length));
+    const request=new Request('https://fangnster.pages.dev/'+(body?'_read':'?private=secret'),
+      {method:body?'POST':'GET',headers:h,body});
+    request.cf={asOrganization:'Test Cloud Hosting'};
+    return request;
+  };
+  for(const ua of ['ClaudeBot','Googlebot','HeadlessChrome','Chrome'])
+    await countRequest(req(ua),env.DB,'page:'+path);
+  for(const signal of ['open','open','t5','engaged','d25','auto'])
+    assert.equal((await reading(req('Chrome',path+'|'+signal),env.DB,new Set([path]))).status,204);
+  const saved=sql.prepare('SELECT * FROM traffic WHERE resource=?').all('page:'+path);
+  assert.doesNotMatch(JSON.stringify(saved),/192\.0|Mozilla|Test Cloud|private|secret|Chrome/);
+  const bySignal=Object.fromEntries(saved.map(r=>[r.signal,r.hits]));
+  assert.deepEqual(bySignal,{ai:1,search:1,bot:1,unclassified:1,open:2,t5:1,d25:1,engaged:1,auto:1});
+  const html=await dashboard(env.DB,'1');
+  assert(html.includes('云与托管网络</td><td>3</td><td>1</td><td>1</td><td>1</td>'));
+  assert(html.includes(path+'</td><td>2</td><td>1</td><td>1</td>'));
 });

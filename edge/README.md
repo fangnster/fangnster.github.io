@@ -16,7 +16,7 @@ At 18:37 Shanghai time on Fridays, indexnow.yml compares the two live release ma
 
 ## Settings
 
-The `cloudflare-production` environment allows the `main` branch only. Its encrypted secrets are `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (Pages Write on the target account). Only the Wrangler step uses them. Keep the existing repository variables for site verification and analytics and the `INDEXNOW_KEY` secret. Never put a deployment credential into the public bundle. The separate analytics Worker has its own deployment and remains unchanged.
+The `cloudflare-production` environment allows the `main` branch only. Its encrypted secrets are `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (Pages Write on the target account). Only the Wrangler step uses them. Keep the existing repository variables for site verification and analytics and the `INDEXNOW_KEY` secret. Never put a deployment credential into the public bundle. The private report Worker is deployed separately as described in agent-stat/README.md.
 
 ## Local checks
 

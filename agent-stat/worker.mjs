@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
-import { identify, sync } from './identify.mjs';
+import { sync } from './identify.mjs';
+import { countRequest, excluded } from './traffic.mjs';
 import { dashboard } from './report.mjs';
 
 const site='https://fangnster.pages.dev';
@@ -21,13 +22,6 @@ function admin(request,env) {
   return value.length === expected.length && timingSafeEqual(value,expected);
 }
 const robots = 'User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /stats\nAllow: /\n';
-export const insert = 'INSERT INTO daily(day, resource, agent, confidence) VALUES(?,?,?,?) ' +
-  'ON CONFLICT(day, resource, agent, confidence) DO UPDATE SET hits=hits+1';
-async function count(request,env,key,probe) {
-  const [name,confidence]=await identify(request.headers,env.DB);
-  const day = new Date(Date.now()+8*3600000).toISOString().slice(0,10);
-  await env.DB.prepare(insert).bind(day,key,name,probe ? 'test' : confidence).run();
-}
 async function handle(request,env,ctx) {
   const url=new URL(request.url);
   const path=url.pathname;
@@ -53,8 +47,8 @@ async function handle(request,env,ctx) {
     profile.projectFiles=Object.fromEntries(Object.keys(details).map(s=>[s,url.origin+'/projects/'+s+'.json']));
     profile.source=site+'/profile.json';
   }
-  if (request.method === 'GET' && !url.searchParams.has('preview')) {
-    ctx.waitUntil(count(request,env,slug || 'profile',admin(request,env)).catch(()=>{}));
+  if (request.method === 'GET' && !excluded(request)) {
+    ctx.waitUntil(countRequest(request,env.DB,slug || 'profile',admin(request,env)).catch(()=>{}));
   }
   return reply(request.method==='HEAD'?null:JSON.stringify(output),200,{
     'Content-Type':'application/json; charset=utf-8', 'Access-Control-Allow-Origin':'*',

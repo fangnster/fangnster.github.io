@@ -18,3 +18,11 @@ The Cloudflare Pages site serves the main website. The GitHub copy retains reada
 - `automation-signal` is a browser clue only. The property `group` is search, assistant, ai-search, model or automation. No raw user agent or input goes into the event. Some crawlers never execute JS or are filtered by Umami. Allowlisted AI referral sources remain separate.
 - The private Worker report groups HTML and JSON requests by declared purpose. Only names with a current matching official network count as verified. Direct GitHub Pages GETs never reach this Worker. These are independent datasets with no common ID. Do not subtract one from the other.
 - Historic unclassified records cannot be backfilled. Do not infer a person or crawler from location, screen size or timing.
+
+## Reading and network signals
+
+Apply the additive schema.sql before deploying either Worker. The existing daily table stays intact. The traffic table holds day (UTC+8), public page or profile key, coarse network type, one fixed signal and a counter. There are no per-visitor rows or identifiers. A hosting, mobile or fixed-line hint comes from matching Cloudflare's network organization locally. Shared networks, VPNs and unknown operators limit accuracy. Network type alone never changes the bot classification.
+
+Each eligible page GET and profile request adds one network breakdown count. The browser posts only a published pathname and a fixed signal to /_read on the main site. Each visible document can send open, t5, t15, t30, t60, engaged, d25, d50 and d90 once each. Automated browsers send only auto. Hidden time pauses the timer. Depth requires input and uses the scrollable distance. The milestones go to D1 only, so they do not change the Umami bounce calculation. Signals may be missing or spoofed. Never sum overlapping milestones or treat a page count as unique people.
+
+The browser and server skip preview requests, DNT, GPC and opted-out browsers. The Umami send hook also checks local exclusion. Use the analytics preferences page in each browser profile. Provider infrastructure logs are independent of these application counters.

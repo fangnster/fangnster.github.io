@@ -1,19 +1,13 @@
-import { identify } from '../agent-stat/identify.mjs';
+import { countRequest, excluded, reading } from '../agent-stat/traffic.mjs';
 
 const origin = 'https://fangnster.pages.dev';
 const legacy = 'https://fangnster.github.io';
 const page = /^\/(?:[a-z0-9-]+\/)*$/;
 const isHtml = path => page.test(path) && path !== '/analytics-preferences/';
-const insert = 'INSERT INTO daily(day, resource, agent, confidence) VALUES(?,?,?,?) ON CONFLICT(day, resource, agent, confidence) DO UPDATE SET hits=hits+1';
-
-async function count(headers, db, path) {
-  const [agent, confidence] = await identify(headers,db);
-  const date = new Date(Date.now()+28800000).toISOString().slice(0,10);
-  await db.prepare(insert).bind(date,'page:'+path,agent,confidence).run();
-}
-
-export async function serve(request,env,ctx) {
+export async function serve(request,env,ctx,paths) {
   const url=new URL(request.url);
+  if (url.origin===origin && url.pathname==='/_read' && request.method==='POST')
+    return reading(request,env.DB,paths).catch(()=>new Response(null,{status:503}));
   const path=url.pathname;
   if (!['GET','HEAD'].includes(request.method)) return new Response('Method not allowed',{status:405});
   if (url.origin!==origin) return Response.redirect(origin+path+url.search,302);
@@ -30,9 +24,8 @@ export async function serve(request,env,ctx) {
     return new Response(null,{status:res.status,headers});
   }
   if (request.method==='GET' && res.status===200 && isHtml(path) && /^text\/html/i.test(res.headers.get('content-type')||'')
-      && !url.searchParams.has('preview') && request.headers.get('dnt')!=='1'
-      && !/(?:^|;\s*)site_optout=1(?:;|$)/.test(request.headers.get('cookie')||'')) {
-    ctx.waitUntil(count(request.headers,env.DB,path).catch(()=>{}));
+      && (!paths || paths.has(path)) && !excluded(request)) {
+    ctx.waitUntil(countRequest(request,env.DB,'page:'+path).catch(()=>{}));
   }
   return res;
 }

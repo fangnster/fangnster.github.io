@@ -197,7 +197,20 @@ if (umamiId && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(umamiId)) {
       set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')}
     ></script>
     {umamiId && (
+      <script is:inline>
+        window.allowAnalytics = function () {
+          try {
+            return location.hostname === 'fangnster.pages.dev' &&
+              !new URLSearchParams(location.search).has('preview') &&
+              navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl &&
+              !window.localStorage.getItem('umami.disabled') &&
+              !document.cookie.split(';').some(item => item.trim() === 'site_optout=1');
+          } catch { return false; }
+        };
+        window.filterAnalytics = (_, payload) => window.allowAnalytics() ? payload : false;
+      </script>
       <script is:inline defer src="https://cloud.umami.is/script.js"
+        data-before-send="filterAnalytics"
         data-website-id={umamiId} data-domains="fangnster.pages.dev"
         data-do-not-track="true" data-exclude-search="true" data-exclude-hash="true"
         referrerpolicy="strict-origin"></script>

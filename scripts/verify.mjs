@@ -56,8 +56,12 @@ for (const url of urls) {
   }
   const scripts = [...html.matchAll(/<script\b([^>]*)>(.*?)<\/script>/gs)];
   const tracker = scripts.find(([, attrs]) => attrs.includes('data-website-id'));
-  assert.equal(scripts.length, tracker ? 3 : 1, url);
-  if (tracker) assert(scripts[2][1].includes('src="/ai-referrals.js"'), url);
+  assert.equal(scripts.length, tracker ? 4 : 1, url);
+  if (tracker) {
+    assert(scripts[1][2].includes('window.filterAnalytics') && scripts[2]===tracker, url);
+    assert(tracker[1].includes('data-before-send="filterAnalytics"'),url);
+    assert(scripts[3][1].includes('src="/ai-referrals.js"'), url);
+  }
   const id = tracker?.[1].match(/data-website-id="([^"]+)"/)?.[1] || '';
   trackerId ??= id;
   assert.equal(id, trackerId, url);

@@ -19,7 +19,9 @@ writeFileSync('dist/release.json',JSON.stringify(manifest));
 mkdirSync('.astro',{recursive:true});
 const dir=mkdtempSync('.astro/legacy-');
 cpSync(canonical,dir,{recursive:true});
-writeFileSync('dist/_worker.js', "import {serve} from '../edge/site.mjs';\nexport default {fetch:serve};\n");
+const paths=Object.keys(manifest).filter(p=>p.endsWith('/') && p!=='/analytics-preferences/');
+writeFileSync('dist/_worker.js', "import {serve} from '../edge/site.mjs';\nconst paths=new Set("+
+  JSON.stringify(paths)+");\nexport default {fetch:(request,env,ctx)=>serve(request,env,ctx,paths)};\n");
 writeFileSync('dist/404.html','<!doctype html><title>Page not found</title><a href="/">Ning Fang · Home</a>');
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT,'dir='+dir+'\n');
 console.log('GitHub artifact:',dir);
