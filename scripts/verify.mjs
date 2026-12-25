@@ -78,11 +78,11 @@ for (const url of urls) {
     assert.equal(eventCount('open-recruiter'), 1);
     assert.equal(eventCount('open-job-seeker'), 1);
     const locale = zh ? 'zh' : 'en';
-    const urls = [...html.matchAll(/href="(https:\/\/fangnster\.github\.io\/applymentor\/[^"]*)"/g)]
+    const urls = [...html.matchAll(/href="(https:\/\/applymentor-web\.pages\.dev\/[^"]*)"/g)]
       .map(m => new URL(m[1].replaceAll('&amp;', '&')));
     for (const fragment of ['', '#/web-recruit', '#/web-seeker', '#/demo-recruit/role/inference', '#/demo/discover']) {
       const link = urls.find(u => u.hash === fragment);
-      assert(link && link.pathname === '/applymentor/' && link.searchParams.get('lang') === locale);
+      assert(link && link.pathname === '/' && link.searchParams.get('lang') === locale);
       assert.deepEqual(link.searchParams.getAll('utm_source'), ['profile']);
       if (fragment === '#/demo/discover') assert.equal(link.searchParams.get('case'), zh ? 'developer' : 'tech');
     }
@@ -265,7 +265,7 @@ for (const entry of en.projects) {
     if (key === 'reference' && entry.url === base + '/projects/applymentor/') {
       for (const item of [entry, other]) {
         const lang = item === entry ? 'en' : 'zh';
-        assert.equal(item.reference, 'https://fangnster.github.io/applymentor/?lang='+lang+'&utm_source=profile');
+        assert.equal(item.reference, 'https://applymentor-web.pages.dev/?lang='+lang+'&utm_source=profile');
       }
     } else assert.equal(entry[key], other[key], entry.url);
   for (const item of [entry, other]) {
